@@ -77,6 +77,14 @@
           amph(k)=amphk(k)*acphT_b
           acphT(k)=1.0d0
          enddo
+
+!        Mean (i=1, jmh=1) mode: the Neumann-Neumann operator is singular
+!        (phi is defined up to a constant). Pin phi(1)=0 instead of
+!        factorising a singular matrix.
+         if(abs(ak1(i)+ak2(jmh)).lt.1.d-12) then
+          apph(1)=0.d0
+          drhs(1)=0.d0
+         endif
   
          amphT=amph(2:n3m)
          apphT=apph(1:(n3m-1))
@@ -127,9 +135,6 @@
 
       deallocate(dpht)
 
-#ifdef _OPENMP
-      call dfftw_cleanup_threads()
-#endif
 
       return
       end

@@ -15,7 +15,8 @@
       implicit none
       real, dimension(n3) :: amkl,apkl,ackl, fkl
       integer :: jc,kc,info,ipkv(n3m),ic
-      real :: betadx,ackl_b,ackl_a,a33m,a33p
+      real :: betadx,ackl_b,ackl_a,apw,amw
+      real :: delb1,delb2,fcb,fnb,delt1,delt2,fct,fnt
       real :: amkT(n3m-1),ackT(n3m),apkT(n3m-1),appk(n3-3)
       real, allocatable, dimension(:,:,:) :: rhst
 
@@ -28,6 +29,16 @@
 !$OMP  SINGLE
 
       betadx=0.5d0*al*dt/pec
+
+!     wall-cell stencil geometry (bottom: zc(1),zm(1),zm(2); top mirrored)
+      delb1 = zm(1)-zc(1)
+      delb2 = zm(2)-zm(1)
+      fcb = 2.d0/(delb1*delb2*(delb1+delb2))
+      fnb = 2.d0/(delb2*(2.d0*delb1+delb2))
+      delt1 = zc(n3)-zm(n3m)
+      delt2 = zm(n3m)-zm(n3m-1)
+      fct = 2.d0/(delt1*delt2*(delt1+delt2))
+      fnt = 2.d0/(delt2*(2.d0*delt1+delt2))
      
 
       do kc=2,n3m-1
@@ -40,14 +51,19 @@
       do jc=jstart,jend
 !$OMP  PARALLEL DO
 !$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(ic,kc,ackl_b,fkl,info)
+!$OMP& PRIVATE(ic,kc,ackl_b,ackl_a,apw,amw,fkl,info)
+!$OMP& PRIVATE(amkT,ackT,apkT,appk,ipkv)
+!$OMP& FIRSTPRIVATE(amkl,apkl,ackl)
          do ic=1,n1m
 
-          a33m=dx3q/(g3rm(1)*g3rc(1))
-          ackl_a=-(ap3ssk(1)+lwtb(ic,jc)*a33m*2.0d0)
+!         wall rows use the same stencil as the explicit operator in
+!         ImplicitAndUpdateTemp (3-point Dirichlet for lwtb=1, zero-flux
+!         parabola for lwtb=0), so explicit and implicit parts agree
+          apw = lwtb(ic,jc)*fcb*delb1 + (1.d0-lwtb(ic,jc))*fnb
+          ackl_a = -lwtb(ic,jc)*fcb*(delb1+delb2) - (1.d0-lwtb(ic,jc))*fnb
           ackl_b=1.0d0/(1.-ackl_a*betadx)
           ackl(1)=1.0d0
-          apkl(1)=-ap3ssk(1)*betadx*ackl_b
+          apkl(1)=-apw*betadx*ackl_b
           fkl(1)=rhst(1,ic,jc)*ackl_b
 
           do kc=2,n3m-1
@@ -55,10 +71,10 @@
             fkl(kc)=rhst(kc,ic,jc)*ackl_b
           end do
 
-          a33p=dx3q/(g3rm(n3m)*g3rc(n3))
-          ackl_a = -(am3ssk(n3m)+uwtb(ic,jc)*a33p*2.0d0)
+          amw = uwtb(ic,jc)*fct*delt1 + (1.d0-uwtb(ic,jc))*fnt
+          ackl_a = -uwtb(ic,jc)*fct*(delt1+delt2) - (1.d0-uwtb(ic,jc))*fnt
           ackl_b = 1.0d0/(1.-betadx*ackl_a)
-          amkl(n3m)=-am3ssk(n3m)*ackl_b*betadx
+          amkl(n3m)=-amw*ackl_b*betadx
           ackl(n3m)=1.0d0
           fkl(n3m)=rhst(n3m,ic,jc)*ackl_b
 

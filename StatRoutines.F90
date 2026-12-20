@@ -231,6 +231,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q2me
 
@@ -245,6 +246,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace,& 
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q3me
 
@@ -259,6 +261,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace,&
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   tempme
 
@@ -273,6 +276,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q1rms
 
@@ -287,6 +291,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q2rms
 
@@ -301,6 +306,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q3rms
 
@@ -315,6 +321,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   temprms
 
@@ -329,6 +336,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   kindiss
 
@@ -343,6 +351,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   thediss
 
@@ -357,6 +366,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   tempvz
 
@@ -371,6 +381,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !RO   Close properties and datasets
 
@@ -611,6 +622,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q2me
 
@@ -625,6 +637,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q3me
 
@@ -639,6 +652,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   tempme
 
@@ -653,6 +667,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q1rms
 
@@ -667,6 +682,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q2rms
 
@@ -681,6 +697,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   Q3rms
 
@@ -695,6 +712,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   temprms
 
@@ -709,6 +727,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 
 !EP   kindiss
@@ -724,6 +743,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   thediss
 
@@ -738,6 +758,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !EP   tempvzme
 
@@ -752,6 +773,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
 !RO   Close properties and datasets and file
 
@@ -771,7 +793,6 @@
       call h5dclose_f(dset_tempvzme, hdf_error)
 
       call h5sclose_f(memspace, hdf_error)
-      call h5sclose_f(slabspace, hdf_error)
       call h5fclose_f(file_id, hdf_error)
 
 

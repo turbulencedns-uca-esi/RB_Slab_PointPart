@@ -44,17 +44,24 @@
 !     =================================================================
 
 
-!      X-boundary check
-       if(xp(inp,1).lt.tm(1))   xp(inp,1)=tm(n1m)-(tm(1)-xp(inp,1))
-       if(xp(inp,1).gt.tm(n1m)) xp(inp,1)=tm(1)+(xp(inp,1)-tm(n1m))
+!      X/Y: periodic with period rext/rext2, positions kept in [0,L)
+!      (the old wrap used tm(n1m)-tm(1) = L-dx as the period)
+       xp(inp,1)=modulo(xp(inp,1),rext)
+       if(xp(inp,1).ge.rext) xp(inp,1)=xp(inp,1)-rext
+       xp(inp,2)=modulo(xp(inp,2),rext2)
+       if(xp(inp,2).ge.rext2) xp(inp,2)=xp(inp,2)-rext2
 
-!      Y-boundary check
-       if(xp(inp,2).lt.rm(1))   xp(inp,2)=rm(n2m)-(rm(1)-xp(inp,2))
-       if(xp(inp,2).gt.rm(n2m)) xp(inp,2)=rm(1)+(xp(inp,2)-rm(n2m))
-
-!      Z-boundary check
-!       if(xp(inp,3).lt.zm(1))   xp(inp,3)=zm(n3m)-(zm(1)-xp(inp,3))
-!       if(xp(inp,3).gt.zm(n3m)) xp(inp,3)=zm(1)+(xp(inp,3)-zm(n3m))
+!      Z: solid walls at 0 and alx3 -> elastic reflection of position
+!      and wall-normal velocity (vzpo is set from vzp below, so the
+!      AB2 history is reflected as well)
+       if(xp(inp,3).lt.0.d0) then
+        xp(inp,3)=-xp(inp,3)
+        vzp(inp)=-vzp(inp)
+       else if(xp(inp,3).gt.alx3) then
+        xp(inp,3)=2.d0*alx3-xp(inp,3)
+        vzp(inp)=-vzp(inp)
+       end if
+       xp(inp,3)=max(0.d0,min(alx3,xp(inp,3)))
 
 !     =================================================================
 !                Update old variables by all processors

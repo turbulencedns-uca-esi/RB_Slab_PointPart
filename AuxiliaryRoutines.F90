@@ -17,6 +17,7 @@
        integer, intent(in) :: st1,en1
        real,allocatable,dimension(:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) allocate(var(st1:en1), stat=alloc_stat)
       
@@ -40,6 +41,7 @@
        integer, intent(in) :: st1,en1
        complex,allocatable,dimension(:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) allocate(var(st1:en1), stat=alloc_stat)
       
@@ -63,6 +65,7 @@
        integer, intent(in) :: st1,en1
        integer,allocatable,dimension(:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) allocate(var(st1:en1), stat=alloc_stat)
       
@@ -86,6 +89,7 @@
        integer, intent(in) :: st1,en1,st2,en2
        real,allocatable,dimension(:,:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) then 
          allocate(var(st1:en1,st2:en2), stat=alloc_stat)
@@ -111,6 +115,7 @@
        integer, intent(in) :: st1,en1,st2,en2
        complex,allocatable,dimension(:,:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) then 
          allocate(var(st1:en1,st2:en2), stat=alloc_stat)
@@ -136,6 +141,7 @@
        integer, intent(in) :: st1,en1,st2,en2
        integer,allocatable,dimension(:,:),intent(inout) :: var
        integer :: alloc_stat
+       alloc_stat = 0    ! stays 0 if the array was already allocated
   
        if (.not. allocated(var)) then 
          allocate(var(st1:en1,st2:en2), stat=alloc_stat)
@@ -161,6 +167,7 @@
         integer, intent(in) :: st1,en1,st2,en2,st3,en3
         real,allocatable,dimension(:,:,:),intent(inout) :: var
         integer :: alloc_stat
+        alloc_stat = 0    ! stays 0 if the array was already allocated
   
         if (.not. allocated(var)) then 
           allocate(var(st1:en1,st2:en2,st3:en3), stat=alloc_stat)
@@ -186,6 +193,7 @@
         integer, intent(in) :: st1,en1,st2,en2,st3,en3
         complex,allocatable,dimension(:,:,:),intent(inout) :: var
         integer :: alloc_stat
+        alloc_stat = 0    ! stays 0 if the array was already allocated
   
         if (.not. allocated(var)) then 
           allocate(var(st1:en1,st2:en2,st3:en3), stat=alloc_stat)

@@ -91,11 +91,9 @@
 
       if(allocated(rhst)) deallocate(rhst)
 
-      if(kstart.eq.1) then
-      vz(:,:,1)=0.0d0
-      elseif(kend.eq.n3m) then
-      vz(:,:,n3)=0.0d0
-      endif
+!     both walls (independent tests: with one rank both apply)
+      if(kstart.eq.1) vz(:,:,1)=0.0d0
+      if(kend.eq.n3m) vz(:,:,n3)=0.0d0
 
       return
       end

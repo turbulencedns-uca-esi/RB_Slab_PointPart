@@ -9,6 +9,7 @@
       USE mpih
       USE mpi_param
       USE pointparticle
+      USE local_aux, only: vorx,vory,vorz
 
       IMPLICIT NONE
 
@@ -17,9 +18,13 @@
       real      :: pos(3),qInt(7)
       real      :: dbub,Volbub,Volcell,volfr
       integer   :: bubind(6)
-      integer   :: inp,seed,i,j,k
+      integer   :: inp,i,j,k,kendp,nseed
+      integer, allocatable :: seedarr(:)
+      real      :: rnd(3)
+      real, allocatable :: tempp0(:)
 
       call AllocatePointPArrays
+      allocate(tempp0(Npointpart))
 
       gp = 3.d0/(1.d0+2.d0*rhohat)
 
@@ -63,7 +68,14 @@
        print*,'  --------------------------------------------'
 753   format(4x,'Particle initiated in code --- No. of Bubbles: ',i8)
 
-      seed = 361
+!     reproducible, portable seeding (replaces the nonstandard ran(seed))
+      call random_seed(size=nseed)
+      allocate(seedarr(nseed))
+      do i=1,nseed
+       seedarr(i)=361+7919*(i-1)
+      end do
+      call random_seed(put=seedarr)
+      deallocate(seedarr)
       dbub=dbd(1)*alx3
       Volbub = float(Npointpart)*4.d0/3.d0*pi*dbub**3/8.d0
       Volcell = rext*rext2*alx3
@@ -85,11 +97,12 @@
 
       do inp=1,Npointpart
 
-       xp(inp,1) = len_beg(1) + ran(seed)*(len_end(1)-len_beg(1))
-       xp(inp,2) = len_beg(2) + ran(seed)*(len_end(2)-len_beg(2))
-       xp(inp,3) = len_beg(3) + ran(seed)*(len_end(3)-len_beg(3))
+       call random_number(rnd)
+       xp(inp,1) = len_beg(1) + rnd(1)*(len_end(1)-len_beg(1))
+       xp(inp,2) = len_beg(2) + rnd(2)*(len_end(2)-len_beg(2))
+       xp(inp,3) = len_beg(3) + rnd(3)*(len_end(3)-len_beg(3))
 
-       seed=seed+(seed*inp)
+!      (old seed=seed+seed*inp update overflowed; random_number is used now)
 
        xpo(inp,1)=xp(inp,1)
        xpo(inp,2)=xp(inp,2)
@@ -109,26 +122,42 @@
 
 
 !     -----------------------------------------------------------------
-!     Initiate particle velocity
+!     Initiate particle velocity and temperature with the local fluid
+!     values.  The cell-centred fields used by interpol are only built
+!     at the end of each time step, so build them here first (vxc etc.
+!     were just allocated and are still zero).
 !     -----------------------------------------------------------------
+      call CentreVariables
+      call CalcVorticity
+      call update_both_ghosts(n1,n2,vorx,kstart,kend)
+      call update_both_ghosts(n1,n2,vory,kstart,kend)
+      call update_both_ghosts(n1,n2,vorz,kstart,kend)
+
+!     same slab ownership rule as CalcPointPVel: each particle is
+!     handled by exactly one rank
+      if(kend.eq.n3m) then
+       kendp=n3m+1
+      else
+       kendp=kend
+      endif
+
+      tempp0(:)=0.d0
+
       do inp=1,Npointpart
-      
+
         pos(1)=xp(inp,1);pos(2)=xp(inp,2);pos(3)=xp(inp,3)
 
         ! CS Important routine to get particle index
         call indpos(pos,inp,bubind) ! CS now you have the index of particle inp
 
-        ! CS Calculate only if particle is in slab of processor
-        if(bubind(6).ge.kstart-1.and.bubind(3).le.kend-1)then
-!CS       TODO bubind(3) or bubind(6)?
-
-          pos(1)=xp(inp,1);pos(2)=xp(inp,2);pos(3)=xp(inp,3)
+        if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
 
           ! CS Important routine to get interpolates particle velocities
           call interpol(pos,bubind,inp,qInt)
 
           vxp(inp)=qInt(1);vyp(inp)=qInt(2);vzp(inp)=qInt(3)
           qVal1(inp)=qInt(1);qVal2(inp)=qInt(2);qVal3(inp)=qInt(3)
+          tempp0(inp)=qInt(4)
 
         else
 
@@ -136,16 +165,24 @@
           qVal1(inp)=0.d0; qVal2(inp)=0.d0; qVal3(inp)=0.d0
 
         end if
-     
+
       end do
 
-      vort1(:)=0.d0 ; vort2(:)=0.d0 ; vort3(:)=0.d0 
+      vort1(:)=0.d0 ; vort2(:)=0.d0 ; vort3(:)=0.d0
       kalb1(:)=0.d0 ; kalb2(:)=0.d0 ; kalb3(:)=0.d0
 
       call MpiBarrier
       call MpiAllSumReal1D(vxp,Npointpart)
       call MpiAllSumReal1D(vyp,Npointpart)
       call MpiAllSumReal1D(vzp,Npointpart)
+      call MpiAllSumReal1D(qVal1,Npointpart)
+      call MpiAllSumReal1D(qVal2,Npointpart)
+      call MpiAllSumReal1D(qVal3,Npointpart)
+      call MpiAllSumReal1D(tempp0,Npointpart)
+
+!     particles start at the local fluid temperature
+      xp(1:Npointpart,4)=tempp0(1:Npointpart)
+      xpo(1:Npointpart,4)=tempp0(1:Npointpart)
 
 !     --------------------------------------------------------------------
       ELSE
@@ -165,7 +202,6 @@
 755    format(4x,'Particle time scale, min:',e10.3,' max:',e10.3)
 756    format(4x,'Inverse Froude number: ',e10.3)
 
-       seed = 361
        dbub=dbd(1)*alx3
 
        Volbub = float(Npointpart)*4.d0/3.d0*pi*dbub**3/8.d0

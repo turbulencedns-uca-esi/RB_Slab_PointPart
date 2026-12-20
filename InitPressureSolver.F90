@@ -12,8 +12,12 @@
       subroutine InitPressureSolver
       use param
       implicit none
-      integer FFTW_EXHAUSTIVE
-      parameter(FFTW_EXHAUSTIVE=64)
+      integer FFTW_ESTIMATE, FFTW_UNALIGNED, FFTW_FLAGS
+      !     values from fftw3.f. The old code named 64 FFTW_EXHAUSTIVE, but 64 is
+      !     FFTW_ESTIMATE (EXHAUSTIVE is 8). UNALIGNED is needed because the plans
+      !     are executed with the new-array interface on other arrays.
+      parameter(FFTW_ESTIMATE=64, FFTW_UNALIGNED=2)
+      parameter(FFTW_FLAGS=FFTW_ESTIMATE+FFTW_UNALIGNED)
       integer  :: kc,km,kp,i,j
       real :: ugmmm,a33icc,a33icp
       real, dimension(n2m,n1m) :: xr
@@ -64,8 +68,8 @@
       call dfftw_plan_with_nthreads(nt)
 #endif
 
-      call dfftw_plan_dft_r2c_2d(fwd_plan,n2m,n1m,xr,xa,FFTW_EXHAUSTIVE)
-      call dfftw_plan_dft_c2r_2d(bck_plan,n2m,n1m,xa,xr,FFTW_EXHAUSTIVE)
+      call dfftw_plan_dft_r2c_2d(fwd_plan,n2m,n1m,xr,xa,FFTW_FLAGS)
+      call dfftw_plan_dft_c2r_2d(bck_plan,n2m,n1m,xa,xr,FFTW_FLAGS)
 
       return
       end

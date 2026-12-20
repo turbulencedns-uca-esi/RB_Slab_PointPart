@@ -280,6 +280,7 @@ c================================================
      &   hdf_error, file_space_id = slabspace, mem_space_id = memspace, 
      &   xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_temp, hdf_error)
 
@@ -316,6 +317,7 @@ c================================================
      &   hdf_error, file_space_id = slabspace, mem_space_id = memspace, 
      &   xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_vx, hdf_error)
 
@@ -352,6 +354,7 @@ c================================================
      &   hdf_error, file_space_id = slabspace, mem_space_id = memspace, 
      &   xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_vy, hdf_error)
 
@@ -388,6 +391,7 @@ c================================================
      &   hdf_error, file_space_id = slabspace, mem_space_id = memspace, 
      &   xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_vz, hdf_error)
 
@@ -402,6 +406,8 @@ c================================================
        write(13,*) istr3,str3
        close(13)
       endif
+
+      call h5sclose_f(filespace, hdf_error)
 
       end subroutine mpi_write_continua
       
@@ -500,6 +506,7 @@ c================================================
      &   hdf_error, file_space_id = slabspace, mem_space_id = memspace, 
      &   xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_qua, hdf_error)
 

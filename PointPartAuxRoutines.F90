@@ -6,49 +6,76 @@
 
       USE param
       IMPLICIT NONE
-      
+
       real pos(3)
       real a1, a2, alp, alp1
       integer bubind(6)
       integer i1,j1,k1,ist,jst,kst,inp
 
-! CS  Just get i-j-k index (bubind) of particle (inp) using its position (pos) 
+! CS  Just get i-j-k index (bubind) of particle (inp) using its position (pos)
+!     bubind(1:3) = cell containing the particle
+!     bubind(4:6) = lower node of the cell-centred interpolation stencil
+!                   (ist/jst wrap periodically, kst=0 / kst=n3m flag the
+!                    wall half-cells, see PartStencil)
+
+!     Positions are kept in [0,rext)x[0,rext2)x[0,alx3] by
+!     UpdatePointParticlePosition; anything else (incl. NaN) is fatal
+      if(.not.(pos(1).ge.0.d0 .and. pos(1).le.rext  .and. &
+               pos(2).ge.0.d0 .and. pos(2).le.rext2 .and. &
+               pos(3).ge.0.d0 .and. pos(3).le.alx3)) then
+       print*,'indpos: particle outside domain',inp,pos(1),pos(2),pos(3)
+       stop
+      end if
 
 !     --------------------------------------------------------
 !     X - indices
       i1=FLOOR(pos(1)*dx1) + 1
+      i1=max(1,min(i1,n1m))
 
 !     staggered
       if(pos(1).gt.tm(i1))ist=i1
       if(pos(1).le.tm(i1))ist=i1-1
 
-      if(ist.eq.0)ist=n1m 
+      if(ist.eq.0)ist=n1m
 
 !     --------------------------------------------------------
 !     Y - indices
       j1=FLOOR(pos(2)*dx2) + 1
+      j1=max(1,min(j1,n2m))
 
 !     staggered
       if(pos(2).gt.rm(j1))jst=j1
       if(pos(2).le.rm(j1))jst=j1-1
 
-      if(jst.eq.0)jst=n2m 
+      if(jst.eq.0)jst=n2m
 
 !     --------------------------------------------------------
 !     Z - indices
 
+!     first guess
       k1=FLOOR(pos(3)*dx3) + 1
 
       if(istr3.eq.6)then
       a1=etazm(1+int(str3)); a2=etazm(n3+int(str3))
-      alp=(pos(3))/(0.5*alx3)   
+      alp=(pos(3))/(0.5*alx3)
       alp1=(1.0-alp)*(0.5*(a1-a2))
+      alp1=max(-1.d0,min(1.d0,alp1))
 
       k1=0.5+((1/pi)*(float(n3)+str3+str3)*acos(alp1))
       k1=int(k1-str3)
-      endif 
+      endif
 
-!     staggered
+!     make sure zc(k1) <= pos(3) < zc(k1+1) on any grid (round-off at
+!     the walls, and non-uniform grids other than istr3=6)
+      k1=max(1,min(k1,n3m))
+      do while(k1.gt.1 .and. pos(3).lt.zc(k1))
+       k1=k1-1
+      end do
+      do while(k1.lt.n3m .and. pos(3).ge.zc(k1+1))
+       k1=k1+1
+      end do
+
+!     staggered (kst=0: bottom half-cell, kst=n3m: top half-cell)
       if(pos(3).gt.zm(k1))kst=k1
       if(pos(3).le.zm(k1))kst=k1-1
 
@@ -56,19 +83,69 @@
       bubind(1)=i1  ; bubind(2)=j1  ; bubind(3)=k1
       bubind(4)=ist ; bubind(5)=jst ; bubind(6)=kst
 !     -------------------------------------------------------
-      if(i1.gt.n1m.or.j1.gt.n2m.or.k1.gt.n3m)then
-      print*,'error in indic',i1,j1,k1
-      print*,'posn indic err',pos(1),pos(2),pos(3)
-      stop        
-      end if
-
-!     -------------------------------------------------------
 
       return
       end
 
 !-----------------------------------------------------------------------
-!     Tri-linear interpolation of fluid velocity and vorticity
+!     Trilinear stencil around a particle on the cell-centred grid.
+!     w(d)      : weight of the lower node in direction d
+!     ii,jj,kk  : node indices (periodic wrap in x and y)
+!     kwall     : 0 interior; -1 lower node is the bottom wall (z=zc(1));
+!                 +1 upper node is the top wall (z=zc(n3)).  For the
+!                 wall half-cells kk(0)=kk(1)= the wall cell, so callers
+!                 must substitute wall values for the wall plane.
+!-----------------------------------------------------------------------
+
+      subroutine PartStencil(pos,bubind,w,ii,jj,kk,kwall)
+
+      USE param
+      IMPLICIT NONE
+
+      real    :: pos(3),w(3)
+      integer :: bubind(6),ii(0:1),jj(0:1),kk(0:1),kwall
+      integer :: ist,jst,kst
+      real    :: xs,ys,zlo,zhi
+
+      ist=bubind(4) ; jst=bubind(5) ; kst=bubind(6)
+
+!     x (periodic): if ist=n1m and the particle lies left of tm(1),
+!     its lower node is the periodic image of tm(n1m) at tm(n1m)-rext
+      xs=pos(1)-tm(ist)
+      if(xs.lt.0.d0) xs=xs+rext
+      w(1)=1.d0-xs*dx1
+      ii(0)=ist ; ii(1)=ist+1
+      if(ii(1).gt.n1m) ii(1)=1
+
+!     y (periodic)
+      ys=pos(2)-rm(jst)
+      if(ys.lt.0.d0) ys=ys+rext2
+      w(2)=1.d0-ys*dx2
+      jj(0)=jst ; jj(1)=jst+1
+      if(jj(1).gt.n2m) jj(1)=1
+
+!     z (walls)
+      if(kst.le.0) then
+       kwall=-1
+       zlo=zc(1)   ; zhi=zm(1)
+       kk(0)=1     ; kk(1)=1
+      else if(kst.ge.n3m) then
+       kwall=1
+       zlo=zm(n3m) ; zhi=zc(n3)
+       kk(0)=n3m   ; kk(1)=n3m
+      else
+       kwall=0
+       zlo=zm(kst) ; zhi=zm(kst+1)
+       kk(0)=kst   ; kk(1)=kst+1
+      end if
+      w(3)=1.d0-(pos(3)-zlo)/(zhi-zlo)
+
+      return
+      end
+
+!-----------------------------------------------------------------------
+!     Tri-linear interpolation of fluid velocity, temperature and
+!     vorticity.  qInt = (vx,vy,vz,T,omx,omy,omz)
 !-----------------------------------------------------------------------
 
       subroutine interpol(pos,bubind,inp,qInt)
@@ -78,119 +155,54 @@
       use local_aux
       USE pointparticle
       IMPLICIT NONE
-      
-      real      :: qBox(8,7),pos(3),posp(3),qInt(7)
-      integer   :: inb,li,lj,lk,inp 
-      integer   :: i,j,k,ist,jst,kst
-      integer   :: bubind(6)
 
-!     ------------------ Bubble indices -------------------------------
-      i=bubind(1)   ; j=bubind(2)   ; k=bubind(3)
-      ist=bubind(4) ; jst=bubind(5) ; kst=bubind(6)
+      real      :: pos(3),qInt(7),w(3),wgt,qn(7)
+      real      :: wx(0:1),wy(0:1),wz(0:1)
+      integer   :: li,lj,lk,inp,i,j,k,kwall
+      integer   :: bubind(6),ii(0:1),jj(0:1),kk(0:1)
 
-!     ----- Percentage calculations for trilinear interpolation -------
+      call PartStencil(pos,bubind,w,ii,jj,kk,kwall)
 
-      posp(1)=(pos(1)-tm(ist))*dx1
-      posp(2)=(pos(2)-rm(jst))*dx2
-      posp(3)=(pos(3)-zm(kst))/(zm(kst+1)-zm(kst)) 
+      wx(0)=w(1) ; wx(1)=1.d0-w(1)
+      wy(0)=w(2) ; wy(1)=1.d0-w(2)
+      wz(0)=w(3) ; wz(1)=1.d0-w(3)
 
-      posp(1)=1.d0-posp(1); posp(2)=1.d0-posp(2); posp(3)=1.d0-posp(3)
-!     -----------------------------------------------------------------
-
-      inb=1
+      qInt(:)=0.d0
 
       do lk=0,1
        do lj=0,1
         do li=0,1
 
-         qBox(inb,1) = vxc(ist+li,jst+lj,kst+lk)
-         qBox(inb,2) = vyc(ist+li,jst+lj,kst+lk)
-         qBox(inb,3) = vzc(ist+li,jst+lj,kst+lk)
-         qBox(inb,4) = temp(ist+li,jst+lj,kst+lk)
-         qBox(inb,5) = vorx(ist+li,jst+lj,kst+lk)
-         qBox(inb,6) = vory(ist+li,jst+lj,kst+lk)
-         qBox(inb,7) = vorz(ist+li,jst+lj,kst+lk)
+         i=ii(li) ; j=jj(lj) ; k=kk(lk)
 
-         inb=inb+1
+         qn(1) = vxc(i,j,k)
+         qn(2) = vyc(i,j,k)
+         qn(3) = vzc(i,j,k)
+         qn(4) = temp(i,j,k)
+         qn(5) = vorx(i,j,k)
+         qn(6) = vory(i,j,k)
+         qn(7) = vorz(i,j,k)
 
-         end do
+!        wall plane: no-slip velocity, wall temperature (Dirichlet if
+!        lwtb/uwtb=1, zero gradient if 0); vorticity extrapolated
+         if(kwall.eq.-1 .and. lk.eq.0) then
+          qn(1:3) = 0.d0
+          qn(4) = lwtb(i,j)*denbs(i,j) + (1.d0-lwtb(i,j))*qn(4)
+         else if(kwall.eq.1 .and. lk.eq.1) then
+          qn(1:3) = 0.d0
+          qn(4) = uwtb(i,j)*denbn(i,j) + (1.d0-uwtb(i,j))*qn(4)
+         end if
+
+         wgt = wx(li)*wy(lj)*wz(lk)
+         qInt(:) = qInt(:) + wgt*qn(:)
+
         end do
+       end do
       end do
-
-!     X-velocity 
-      qInt(1)=posp(1)*posp(2)*posp(3)*qBox(1,1)     &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,1)     &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,1)     &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,1)     &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,1)     &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,1)     &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,1)     &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,1)    
-
-!     Y-velocity 
-      qInt(2)=posp(1)*posp(2)*posp(3)*qBox(1,2)     &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,2)     &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,2)     &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,2)     &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,2)     &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,2)     &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,2)     &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,2)
-    
-
-!     Z-velocity 
-      qInt(3)=posp(1)*posp(2)*posp(3)*qBox(1,3)  &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,3)  &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,3)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,3)  &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,3)  &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,3)  &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,3)  &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,3) 
- 
-!     Temperature
-      qInt(4)=posp(1)*posp(2)*posp(3)*qBox(1,4)  &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,4)  &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,4)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,4)  &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,4)  &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,4)  &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,4)  &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,4) 
-
-!     X-vorticity
-      qInt(5)=      posp(1)*posp(2)*posp(3)*qBox(1,5)  &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,5)  &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,5)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,5)  &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,5)  &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,5)  &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,5)  &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,5)
-
-!     Y-vorticity
-      qInt(6)=      posp(1)*posp(2)*posp(3)*qBox(1,6)  &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,6)  &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,6)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,6)  &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,6)  &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,6)  &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,6)  &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,6)
-
-!     Z-vorticity
-      qInt(7)=      posp(1)*posp(2)*posp(3)*qBox(1,7)  &
-                  + (1-posp(1))*posp(2)*posp(3)*qBox(2,7)  &
-                  + posp(1)*(1-posp(2))*posp(3)*qBox(3,7)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*qBox(4,7)  &
-                  + posp(1)*posp(2)*(1-posp(3))*qBox(5,7)  &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*qBox(6,7)  &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*qBox(7,7)  &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*qBox(8,7)
-
 
       return
       end
+
         
 !------------------------------------------------------------------
 !     calculate values at the centre of cell volumes
@@ -356,70 +368,39 @@
       USE local_aux, only: matderxc,matderyc,matderzc
       IMPLICIT NONE
 
-      real      :: mBox(8,3),pos(3),posp(3),dmatInt(3)
-      integer   :: inb,li,lj,lk,inp 
-      integer   :: i,j,k,ist,jst,kst
-      integer   :: bubind(6)
+      real      :: pos(3),dmatInt(3),w(3),wgt,mn(3)
+      real      :: wx(0:1),wy(0:1),wz(0:1)
+      integer   :: li,lj,lk,inp,i,j,k,kwall
+      integer   :: bubind(6),ii(0:1),jj(0:1),kk(0:1)
 
-!     ------------------ Bubble indices -------------------------------
-      i=bubind(1)   ; j=bubind(2)   ; k=bubind(3)
-      ist=bubind(4) ; jst=bubind(5) ; kst=bubind(6)
+      call PartStencil(pos,bubind,w,ii,jj,kk,kwall)
 
-!     ----- Percentage calculations for trilinear interpolation -------
-      posp(1)=(pos(1)-tm(ist))/(tm(2)-tm(1)) !CS TODO: check definition
-      posp(2)=(pos(2)-rm(jst))/(rm(2)-rm(1)) !CS TODO: check definition
-      posp(3)=(pos(3)-zm(kst))/(zm(kst+1)-zm(kst)) !CS TODO: check definition
+      wx(0)=w(1) ; wx(1)=1.d0-w(1)
+      wy(0)=w(2) ; wy(1)=1.d0-w(2)
+      wz(0)=w(3) ; wz(1)=1.d0-w(3)
 
-      posp(1)=1.d0-posp(1); posp(2)=1.d0-posp(2); posp(3)=1.d0-posp(3)
-!     -----------------------------------------------------------------
-
-      inb=1
+      dmatInt(:)=0.d0
 
       do lk=0,1
-        do lj=0,1
-         do li =0,1
+       do lj=0,1
+        do li=0,1
 
-         mBox(inb,1) = matderxc(ist+li,jst+lj,kst+lk)
-         mBox(inb,2) = matderyc(ist+li,jst+lj,kst+lk)
-         mBox(inb,3) = matderzc(ist+li,jst+lj,kst+lk)
+         i=ii(li) ; j=jj(lj) ; k=kk(lk)
 
-         inb=inb+1
+         mn(1) = matderxc(i,j,k)
+         mn(2) = matderyc(i,j,k)
+         mn(3) = matderzc(i,j,k)
+
+!        Du/Dt = 0 on a no-slip wall
+         if((kwall.eq.-1 .and. lk.eq.0) .or. &
+            (kwall.eq. 1 .and. lk.eq.1)) mn(:) = 0.d0
+
+         wgt = wx(li)*wy(lj)*wz(lk)
+         dmatInt(:) = dmatInt(:) + wgt*mn(:)
 
         end do
        end do
       end do
 
-!     X-material derivative
-      dmatInt(1)=posp(1)*posp(2)*posp(3)*mBox(1,1)  &
-                  +(1-posp(1))*posp(2)*posp(3)*mBox(2,1)   &
-                  + posp(1)*(1-posp(2))*posp(3)*mBox(3,1)   &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*mBox(4,1)   &
-                  + posp(1)*posp(2)*(1-posp(3))*mBox(5,1)   &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*mBox(6,1)   &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*mBox(7,1)   &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*mBox(8,1)
-
-!     Y-material derivative
-      dmatInt(2)=posp(1)*posp(2)*posp(3)*mBox(1,2)   &
-                  + (1-posp(1))*posp(2)*posp(3)*mBox(2,2)   &
-                  + posp(1)*(1-posp(2))*posp(3)*mBox(3,2)   &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*mBox(4,2)   &
-                  + posp(1)*posp(2)*(1-posp(3))*mBox(5,2)   &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*mBox(6,2)   &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*mBox(7,2)   &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*mBox(8,2)
-
-!     Z-material derivative
-      dmatInt(3)=posp(1)*posp(2)*posp(3)*mBox(1,3)   &
-                  + (1-posp(1))*posp(2)*posp(3)*mBox(2,3)   &
-                  + posp(1)*(1-posp(2))*posp(3)*mBox(3,3)  &
-                  + (1-posp(1))*(1-posp(2))*posp(3)*mBox(4,3)   &
-                  + posp(1)*posp(2)*(1-posp(3))*mBox(5,3)   &
-                  + (1-posp(1))*posp(2)*(1-posp(3))*mBox(6,3)   &
-                  + posp(1)*(1-posp(2))*(1-posp(3))*mBox(7,3)   &
-                  + (1-posp(1))*(1-posp(2))*(1-posp(3))*mBox(8,3)
-
-      
       return
       end
-

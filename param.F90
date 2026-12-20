@@ -158,7 +158,9 @@
        implicit none
        logical :: withppart = .false.
        logical :: istwoway = .false.
-       integer :: Npointpart,Onparticle
+       logical :: pphist = .false.   ! particle AB2 history restored from file
+       integer :: Npointpart
+       integer :: Onparticle = 0
        integer :: iresetp
        integer :: twowayflag
        real  :: timeONp,toutpp

@@ -21,7 +21,7 @@
       real    :: dq32,dq33,dcq3,dq31
       real    :: app,acc,amm
       real    :: alpec,udx1q,udx2q
-      real    :: del1,del2, fcder
+      real    :: del1,del2, fcder, fcdn
       real    :: usaldto,dne
  
       alpec=al/pec
@@ -66,6 +66,9 @@
       del1 = zm(1)-zc(1)
       del2 = zm(2)-zm(1)
       fcder = 2.d0/(del1*del2*(del1+del2))
+!     zero-flux wall: parabola with dT/dz=0 at the wall (the old
+!     lwtb=0 limit of the Dirichlet stencil assumed del1=0)
+      fcdn  = 2.d0/(del2*(2.d0*del1+del2))
         kp = kc + 1
 !$OMP  PARALLEL DO
 !$OMP& DEFAULT(SHARED)
@@ -79,9 +82,9 @@
             ip=ipv(ic)
             dq31=(temp(ip,jc,kc)-2.0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
             dq32=(temp(ic,jp,kc)-2.0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
-            dq33=((temp(ic,jc,kp)-temp(ic,jc,kc))*del1 &
-                 -(temp(ic,jc,kc)-denbs(ic,jc))*del2*lwtb(ic,jc)) &
-                    *fcder
+            dq33=lwtb(ic,jc)*fcder*((temp(ic,jc,kp)-temp(ic,jc,kc))*del1 &
+                 -(temp(ic,jc,kc)-denbs(ic,jc))*del2) &
+                 +(1.d0-lwtb(ic,jc))*fcdn*(temp(ic,jc,kp)-temp(ic,jc,kc))
  
             dcq3=dq32+dq33+dq31
 
@@ -100,6 +103,9 @@
       del1 = zc(n3)-zm(n3m)
       del2 = zm(n3m)-zm(n3m-1)
       fcder = 2.d0/(del1*del2*(del1+del2))
+!     zero-flux wall: parabola with dT/dz=0 at the wall (the old
+!     lwtb=0 limit of the Dirichlet stencil assumed del1=0)
+      fcdn  = 2.d0/(del2*(2.d0*del1+del2))
         km = kc - 1 
 !$OMP  PARALLEL DO
 !$OMP& DEFAULT(SHARED)
@@ -113,9 +119,9 @@
             ip=ipv(ic)
             dq31=(temp(ip,jc,kc)-2.0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
             dq32=(temp(ic,jp,kc)-2.0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
-            dq33=((temp(ic,jc,km)-temp(ic,jc,kc))*del1 &
-                 -(temp(ic,jc,kc)-denbn(ic,jc))*del2*uwtb(ic,jc)) &
-                    *fcder
+            dq33=uwtb(ic,jc)*fcder*((temp(ic,jc,km)-temp(ic,jc,kc))*del1 &
+                 -(temp(ic,jc,kc)-denbn(ic,jc))*del2) &
+                 +(1.d0-uwtb(ic,jc))*fcdn*(temp(ic,jc,km)-temp(ic,jc,kc))
  
             dcq3=dq32+dq33+dq31
 

@@ -34,6 +34,7 @@
 
       do l = 1,4 !{ start do over the 3 velocity components
       n=0
+      npunifx(l)=0     ! no interior (inside-object) points are defined
       forclo = 0.0d0
 
 !     l = 1   Q_1 vel. component

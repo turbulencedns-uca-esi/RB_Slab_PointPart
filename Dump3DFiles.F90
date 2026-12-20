@@ -43,14 +43,14 @@
       character*30 filnam4,filnam5,filnam6
       character*30 filnam7,filnam8,filnam9
       character*30 filnam0
-      character*5 ipfi
+      character*7 ipfi
  
 !RO   Form name
 
       tprfi = 100.
       itime=nint(time*tprfi)
       write(ipfi,82)itime
-   82 format(i5.5)
+   82 format(i7.7)
 
 !RO   Sort out MPI definitions
 
@@ -110,6 +110,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_ke, hdf_error)
 
@@ -141,6 +142,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_ke, hdf_error)
 
@@ -171,6 +173,7 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_ke, hdf_error)
 
@@ -201,11 +204,14 @@
          hdf_error, file_space_id = slabspace, mem_space_id = memspace, &
          xfer_prp = plist_id)
       call h5pclose_f(plist_id, hdf_error)
+      call h5sclose_f(slabspace, hdf_error)
 
       call h5dclose_f(dset_ke, hdf_error)
 
       call h5sclose_f(memspace, hdf_error)
       call h5fclose_f(file_id, hdf_error)
+
+      call h5sclose_f(filespace, hdf_error)
 
       end subroutine Dump3DFiles
       

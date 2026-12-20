@@ -243,6 +243,12 @@
       if(myid .eq. 0) my_down= MPI_PROC_NULL
       if(myid .eq. numtasks-1) my_up= MPI_PROC_NULL
 
+!     Fold ghost-layer contributions back onto the owning rank:
+!     my lower ghost (kstart-1) is the kend plane of the rank below,
+!     my upper ghost (kend+1) is the kstart plane of the rank above.
+!     Ghosts are zeroed afterwards so a repeated call adds nothing;
+!     call update_both_ghosts afterwards if ghost values are needed.
+
       tag=1
 
       call MPI_ISEND(q(1,1,kstart-1),mydata,MDP, &
@@ -253,16 +259,21 @@
 
       call MPI_Waitall(2,req,status,ierr)
 
-      call MPI_ISEND(q(1,1,kend),mydata,MDP, &
-       my_down, tag, MPI_COMM_WORLD, req(1), ierr)
+      tag=2
+
+      call MPI_ISEND(q(1,1,kend+1),mydata,MDP, &
+       my_up, tag, MPI_COMM_WORLD, req(1), ierr)
 
       call MPI_IRECV(buf2(1,1,1), mydata, MDP, &
-       my_up,tag, MPI_COMM_WORLD, req(2), ierr)
+       my_down,tag, MPI_COMM_WORLD, req(2), ierr)
 
       call MPI_Waitall(2,req,status,ierr)
 
       q(:,:,kend) = q(:,:,kend) + buf(:,:,1)
 
-      q(:,:,kstart-1) = q(:,:,kstart-1) + buf2(:,:,1)
+      q(:,:,kstart) = q(:,:,kstart) + buf2(:,:,1)
+
+      q(:,:,kstart-1) = 0.d0
+      q(:,:,kend+1)   = 0.d0
 
       end subroutine MpiAddGhosts

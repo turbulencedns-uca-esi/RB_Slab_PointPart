@@ -24,7 +24,8 @@
       real RHSx,RHSy,RHSz
       real qheatbub
 
-      integer i,j,k,ist,jst,kst,kendp
+      integer i,j,k,ist,jst,kst,kendp,kwall
+      integer iis(0:1),jjs(0:1),kks(0:1)
       integer dum,inb,li,lj,lk
       real fBox(8,4),ffrcpart(4),posp(3)
       real Volbub,dbub,Volcell
@@ -38,7 +39,7 @@
       drag_for(1:Npointpart,1:3) = 0.d0
       lift_for(1:Npointpart,1:3) = 0.d0
       dtempp(1:Npointpart) = 0.d0
-      renp(:) = 1.d0
+      renp(:) = 0.d0
 
       if(istwoway) then
        for_xc_part=0.0
@@ -199,39 +200,38 @@ if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
 !     two way coupling
 !     ================================================================
 
-!     ------------------ Bubble indices -------------------------------
-      i=bubind(1)   ; j=bubind(2)   ; k=bubind(3)
-      ist=bubind(4) ; jst=bubind(5) ; kst=bubind(6)
-
-!     ----- Percentage calculations for trilinear interpolation -------
-      
-      posp(1)=(pos(1)-tm(ist))/(tm(2)-tm(1))
-      posp(2)=(pos(2)-rm(jst))/(rm(2)-rm(1))
-      posp(3)=(pos(3)-zm(kst))/(zm(kst+1)-zm(kst))
-
-      if(jst.eq.0.or.jst.eq.n2m)then
-      print*,'Interpol Error - parvel.F',jst
-      stop
-      end if
-
-      posp(1)=1.d0-posp(1); posp(2)=1.d0-posp(2); posp(3)=1.d0-posp(3)
+!     ----- Trilinear stencil (periodic in x,y; wall half-cells put all
+!           weight on the wall cell because kk(0)=kk(1) there) -------
+      call PartStencil(pos,bubind,posp,iis,jjs,kks,kwall)
 
 !     ---------------- Cell Volume -------------------------
-      Volcell = (zm(kst+1)-zm(kst))/(dx1*dx2)
-      dbub=dbd(inp)
+      kst=bubind(6)
+      if(kwall.eq.-1) then
+       Volcell = (zc(2)-zc(1))/(dx1*dx2)
+      else if(kwall.eq.1) then
+       Volcell = (zc(n3)-zc(n3m))/(dx1*dx2)
+      else
+       Volcell = (zm(kst+1)-zm(kst))/(dx1*dx2)
+      end if
+      dbub=dbd(inp)*alx3
       Volbub = (1.d0/6.d0)*pi*dbub*dbub*dbub
 
 !      print*,'Volumes',Volbub,Volcell
 
 !     ------ Forcing term at particle position [units = velocity] ------
+!     Forxn is an acceleration and qheatbub a rate, so the increment
+!     added to the fluid in PPForceVel over one step needs a factor dt
 
 !RO   Simply put negative force on the fluid, based on Horwitz, Mani
 !     (JCP, 2016)
 
-      ffrcpart(1) = -(Volbub/Volcell)*Forxn*rhohat
-      ffrcpart(2) = -(Volbub/Volcell)*Foryn*rhohat
-      ffrcpart(3) = -(Volbub/Volcell)*Forzn*rhohat
-      ffrcpart(4) = -(Volbub/Volcell)*qheatbub*rhohat*cppcpf
+!     Reaction on the fluid = -(hydrodynamic force) = -(m_p a - weight):
+!     the (reduced) gravity term buoy_for acts on the particle only and
+!     is excluded, so a settling particle passes its weight to the fluid
+      ffrcpart(1) = -dt*(Volbub/Volcell)*(Forxn-buoy_for(inp,1))*rhohat
+      ffrcpart(2) = -dt*(Volbub/Volcell)*(Foryn-buoy_for(inp,2))*rhohat
+      ffrcpart(3) = -dt*(Volbub/Volcell)*(Forzn-buoy_for(inp,3))*rhohat
+      ffrcpart(4) = -dt*(Volbub/Volcell)*qheatbub*rhohat*cppcpf
 !print*, "ffrcpart(1)=", ffrcpart(1),"ffrcpart(2)=",ffrcpart(2),"ffrcpart(3)=",ffrcpart(3)
 !     ------------allocating all 3 forces to fBox------------
       do dum=1,4
@@ -254,26 +254,26 @@ if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
           do li=0,1
 
 !         X-forcing
-          for_xc_part(ist+li,jst+lj,kst+lk)=    &
-          for_xc_part(ist+li,jst+lj,kst+lk) + fBox(inb,1)
+          for_xc_part(iis(li),jjs(lj),kks(lk))=    &
+          for_xc_part(iis(li),jjs(lj),kks(lk)) + fBox(inb,1)
 
 !forxcpart=for_xc_part
 
 !         Y-forcing
-          for_yc_part(ist+li,jst+lj,kst+lk)=    &
-          for_yc_part(ist+li,jst+lj,kst+lk) + fBox(inb,2)
+          for_yc_part(iis(li),jjs(lj),kks(lk))=    &
+          for_yc_part(iis(li),jjs(lj),kks(lk)) + fBox(inb,2)
 
 !forycpart=for_yc_part
 
 !         Z-forcing
-          for_zc_part(ist+li,jst+lj,kst+lk)=    &
-          for_zc_part(ist+li,jst+lj,kst+lk) + fBox(inb,3)
+          for_zc_part(iis(li),jjs(lj),kks(lk))=    &
+          for_zc_part(iis(li),jjs(lj),kks(lk)) + fBox(inb,3)
 
 !forzcpart=for_zc_part
 
 !         T-forcing
-          for_tc_part(ist+li,jst+lj,kst+lk)=    &
-          for_tc_part(ist+li,jst+lj,kst+lk) + fBox(inb,4)
+          for_tc_part(iis(li),jjs(lj),kks(lk))=    &
+          for_tc_part(iis(li),jjs(lj),kks(lk)) + fBox(inb,4)
 
 !fortcpart=for_tc_part
 
@@ -323,14 +323,9 @@ if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
       call MpiAllSumReal2D(lift_for,Npointpart,3)
       call MpiAllSumReal2D(buoy_for,Npointpart,3) 
       call MpiAllSumReal1D(renp,Npointpart)
-      call MpiAllSumReal1D(dtempp,Npointpart,3)
+      call MpiAllSumReal1D(dtempp,Npointpart)
   
-      if(istwoway) then
-       call MpiAddGhosts(for_xc_part,n1,n2)
-       call MpiAddGhosts(for_yc_part,n1,n2)
-       call MpiAddGhosts(for_zc_part,n1,n2)
-       call MpiAddGhosts(for_tc_part,n1,n2)
-      end if
+!     ghost folding of the two-way forcing is done once, in PPForceVel
 
       return
       end

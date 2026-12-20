@@ -67,13 +67,24 @@
 
       if(myid.eq.0) then
       anusslow = -1.0*anusslow / surf
-      call MPI_IRECV(anussupp,1,MDP,numtasks-1,1,MPI_COMM_WORLD,status &
-       ,ierr)
       endif
 
       if(myid.eq.numtasks-1) then
       my_anussupp = my_anussupp / surf
-      call MPI_SEND(my_anussupp,1,MDP,0,1,MPI_COMM_WORLD,ierr)
+      endif
+
+!     Upper-plate value lives on the last rank: blocking transfer to
+!     rank 0 (the old MPI_IRECV was never waited on).
+      if(numtasks.eq.1) then
+       anussupp = my_anussupp
+      else
+       if(myid.eq.numtasks-1) then
+        call MPI_SEND(my_anussupp,1,MDP,0,1,MPI_COMM_WORLD,ierr)
+       endif
+       if(myid.eq.0) then
+        call MPI_RECV(anussupp,1,MDP,numtasks-1,1,MPI_COMM_WORLD, &
+         MPI_STATUS_IGNORE,ierr)
+       endif
       endif
       endif
 

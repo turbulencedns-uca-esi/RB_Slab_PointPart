@@ -40,7 +40,7 @@
 !$OMP  END PARALLEL DO
       enddo
       
-      call MpiMaxRealScalar(qmax)
+      call MpiAllMaxRealScalar(qmax)
 
       return     
       end         

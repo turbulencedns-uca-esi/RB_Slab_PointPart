@@ -36,12 +36,13 @@
                 +abs((vy(i,j,k)+vy(i,jp,k))*0.5d0*dx2) &
                 +abs((vz(i,j,k)+vz(i,j,kp))*0.5d0*udx3))
 
-            cflm = max(cflm,qcf)
+            my_cflm = max(my_cflm,qcf)
       enddo
       enddo
 !$OMP  END PARALLEL DO
       enddo
             
+      cflm = my_cflm
       call MpiAllMaxRealScalar(cflm)
 
       return  

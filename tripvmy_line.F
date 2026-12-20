@@ -47,9 +47,10 @@ c
         fei(i) = rrr(i) + q(i)*fei(i+1)                     
    11 continue                     
               
-      rrr(n1f)=(fn-api(i)*fei(n1i) - 
-     %      ami(i)*fei(n1f-1))/(api(i)*s(n1i) +
-     %      ami(i)*s(n1f-1)+aci(i))                  
+c     last row (the old code used the stale loop index i=n1i here)
+      rrr(n1f)=(fn-api(n1f)*fei(n1i) - 
+     %      ami(n1f)*fei(n1f-1))/(api(n1f)*s(n1i) +
+     %      ami(n1f)*s(n1f-1)+aci(n1f))                  
 c                                                                       
 c     backward elimination pass                                         
 c                                                                       

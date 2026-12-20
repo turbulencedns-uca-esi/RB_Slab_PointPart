@@ -7,6 +7,22 @@
 !     global balance equations relating dissipation and   !
 !     heat transport.                                     !
 !                                                         !
+!     In free-fall units (nu=sqrt(Pr/Ra), kappa=          !
+!     1/sqrt(Ra Pr)), with no-slip walls and periodic     !
+!     sides <2 S:S> = <|grad u|^2>, and                   !
+!        Nu_eps_u = 1 + Pr <|grad u|^2>                   !
+!        Nu_eps_T =     <|grad T|^2>                      !
+!     Every derivative is evaluated at its natural        !
+!     staggered location with its own volume weight; the  !
+!     wall-normal derivatives at the walls use the wall   !
+!     values (no-slip; T from denbs/denbn for lwtb/uwtb=1,!
+!     zero flux for 0).                                   !
+!                                                         !
+!     Profiles (x-averaged, accumulated per time step):   !
+!        disste = nu    |grad u|^2  (kinetic dissipation) !
+!        dissth = kappa |grad T|^2  (thermal dissipation) !
+!     z-face terms are averaged onto the cell centres.    !
+!                                                         !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
       subroutine CalcDissipationNu
@@ -17,97 +33,122 @@
       use stat_arrays
 
       implicit none
-      integer :: i,j,k
-      integer :: imm,ipp,jmm,jpp,kmm,kpp,kp
-      real :: dissip2,dissip1
-      real :: udx3_m
-      real :: h11,h12,h13,h21,h22,h23,h31,h32,h33
-      real :: nu_th,nu_mu,volt
-      real :: udx1,udx2,dissipte,my_dissipte,dissipth
+      integer :: i,j,k,kf,kp
+      integer :: imm,jmm
+      real :: dzc,wfac
+      real :: cu,ct,cuf,ctf,cuf2,ctf2
+      real :: nu_th,nu_mu,volt,visc,diff
+      real :: dissip1,dissip2
 
-      
       nu_th = 0.0d0
       nu_mu = 0.0d0
 
-      udx1=dx1
-      udx2=dx2
-      
-       do k=kstart,kend
-        kp=k+1
-        kpp=kpv(k)
-        kmm=kmv(k)
+      visc = sqrt(pra/ray)
+      diff = 1.d0/sqrt(pra*ray)
 
-       udx3_m=1.0/(zm(kpp)-zm(kmm))
+!     ------------------------------------------------------------
+!     cell-centred and z-centred terms (cells kstart..kend)
+!     ------------------------------------------------------------
+      do k=kstart,kend
+       kp=k+1
+       dzc=zc(kp)-zc(k)
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i,jmm,jpp,imm,ipp)
-!$OMP& PRIVATE(h11,h12,h13)
-!$OMP& PRIVATE(h21,h22,h23)
-!$OMP& PRIVATE(h31,h32,h33)
-!$OMP& PRIVATE(dissipte,dissipth,dissip1,dissip2)
-!$OMP& REDUCTION(+:nu_th, nu_mu)
-       do j=1,n2m       
+       do j=1,n2m
         jmm=jmv(j)
-        jpp=jpv(j)
+        dissip1 = 0.d0
+        dissip2 = 0.d0
 
-        dissip1 = 0.
-        dissip2 = 0.
-        
-       do i=1,n1m
-       imm= imv(i)
-       ipp= ipv(i)
+        do i=1,n1m
+         imm=imv(i)
 
-       h11=(vx(ipp,j,k)-vx(i,j,k))*udx1
-       h12=(vx(i,jpp,k)-vx(i,j,k))*udx2
-       h13=(vx(i,j,kpp)-vx(i,j,k))*udx3m(k)
+!        terms located at height zm(k)
+         cu = ((vx(i+1,j,k)-vx(i,j,k))*dx1)**2      &  ! dvx/dx (centre)
+            + ((vx(i,j,k)-vx(i,jmm,k))*dx2)**2      &  ! dvx/dy (edge)
+            + ((vy(i,j,k)-vy(imm,j,k))*dx1)**2      &  ! dvy/dx (edge)
+            + ((vy(i,j+1,k)-vy(i,j,k))*dx2)**2      &  ! dvy/dy (centre)
+            + ((vz(i,j,kp)-vz(i,j,k))/dzc)**2          ! dvz/dz (centre)
 
-       h21=(vy(ipp,j,k)-vy(i,j,k))*udx1
-       h22=(vy(i,jpp,k)-vy(i,j,k))*udx2
-       h23=(vy(i,j,kpp)-vy(i,j,k))*udx3m(k)
+         ct = ((temp(i,j,k)-temp(imm,j,k))*dx1)**2  &
+            + ((temp(i,j,k)-temp(i,jmm,k))*dx2)**2
 
-       h31=(vz(ipp,j,k)-vz(i,j,k))*udx1
-       h32=(vz(i,jpp,k)-vz(i,j,k))*udx2
-       h33=(vz(i,j,kp)-vz(i,j,k))*udx3c(k)
+         nu_mu = nu_mu + cu*dzc
+         nu_th = nu_th + ct*dzc
 
-       dissipte = 2.0*(h11**2+h22**2+h33**2)+ &
-               (h21+h12)**2+(h31+h13)**2+(h32+h23)**2
+!        z-face terms of the two faces bounding cell k, for the profile
+         call FaceTerms(i,j,k ,cuf ,ctf ,wfac)
+         call FaceTerms(i,j,kp,cuf2,ctf2,wfac)
 
+         dissip1 = dissip1 + cu + 0.5d0*(cuf+cuf2)
+         dissip2 = dissip2 + ct + 0.5d0*(ctf+ctf2)
 
-       nu_mu = nu_mu+dissipte*g3rm(k)
+        end do
 
-       dissip1 = dissip1 + dissipte
-
-       h31=(temp(ipp,j,k)-temp(imm,j,k))*udx1*0.5
-       h32=(temp(i,jpp,k)-temp(i,jmm,k))*udx2*0.5
-       h33=(temp(i,j,kpp)-temp(i,j,kmm))*udx3_m
-
-       dissipth  = h31*h31 + h32*h32 + h33*h33 
-       dissip2 = dissip2 + dissipth
-
-       nu_th = nu_th+dissipth*g3rm(k)
+        disste(j,k) = disste(j,k) + visc*dissip1/real(n1m)
+        dissth(j,k) = dissth(j,k) + diff*dissip2/real(n1m)
 
        end do
+      end do
 
-       disste(j,k) =  disste(j,k) + dissip1 / ray / real(n1m)
-       dissth(j,k) =  dissth(j,k) + dissip2 / real(n1m)
-
+!     ------------------------------------------------------------
+!     z-face terms: faces kstart..kend (face k = bottom of cell k),
+!     plus the top wall face n3 on the last rank
+!     ------------------------------------------------------------
+      do kf=kstart,kend+1
+       if(kf.eq.kend+1 .and. kend.ne.n3m) cycle
+       do j=1,n2m
+        do i=1,n1m
+         call FaceTerms(i,j,kf,cuf,ctf,wfac)
+         nu_mu = nu_mu + cuf*wfac
+         nu_th = nu_th + ctf*wfac
+        end do
        end do
-!$OMP  END PARALLEL DO
-       end do
+      end do
 
+      call MpiSumRealScalar(nu_th)
+      call MpiSumRealScalar(nu_mu)
 
-
-       call MpiSumRealScalar(nu_th)
-       call MpiSumRealScalar(nu_mu)
-      
-      
-      volt = 1.d0/(real(n3m)*real(n1m)*real(n2m))
+      volt = 1.d0/(real(n1m)*real(n2m)*alx3)
       if(myid.eq.0) then
-      nu_mu = nu_mu*volt+1
+      nu_mu = pra*nu_mu*volt+1.d0
       nu_th = nu_th*volt 
       write(92,*) time,nu_mu,nu_th
       endif
 
       return   
-      end
+
+      contains
+
+!     Squared derivatives located on z-face kf (height zc(kf)) at
+!     column (i,j): dvx/dz, dvy/dz, dvz/dx, dvz/dy and dT/dz, and the
+!     dual-cell height wf of that face
+      subroutine FaceTerms(i,j,kf,cuf,ctf,wf)
+      integer, intent(in) :: i,j,kf
+      real, intent(out)   :: cuf,ctf,wf
+      integer :: im,jm
+      real :: udz
+
+      im=imv(i) ; jm=jmv(j)
+
+      if(kf.eq.1) then
+       wf  = zm(1)-zc(1)
+       udz = 1.d0/wf
+       cuf = (vx(i,j,1)*udz)**2 + (vy(i,j,1)*udz)**2
+       ctf = (lwtb(i,j)*(temp(i,j,1)-denbs(i,j))*udz)**2
+      else if(kf.eq.n3) then
+       wf  = zc(n3)-zm(n3m)
+       udz = 1.d0/wf
+       cuf = (vx(i,j,n3m)*udz)**2 + (vy(i,j,n3m)*udz)**2
+       ctf = (uwtb(i,j)*(denbn(i,j)-temp(i,j,n3m))*udz)**2
+      else
+       wf  = zm(kf)-zm(kf-1)
+       udz = 1.d0/wf
+       cuf = ((vx(i,j,kf)-vx(i,j,kf-1))*udz)**2     &
+           + ((vy(i,j,kf)-vy(i,j,kf-1))*udz)**2     &
+           + ((vz(i,j,kf)-vz(im,j,kf))*dx1)**2      &
+           + ((vz(i,j,kf)-vz(i,jm,kf))*dx2)**2
+       ctf = ((temp(i,j,kf)-temp(i,j,kf-1))*udz)**2
+      end if
+
+      end subroutine FaceTerms
+
+      end subroutine CalcDissipationNu

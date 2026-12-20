@@ -85,6 +85,13 @@
 
          end do
 
+        do n=1,npunifx(2)
+         ic=indgeoee(2,n,1)
+         jc=indgeoee(2,n,2)
+         kc=indgeoee(2,n,3)
+         rhs(ic,jc,kc) = -vy(ic,jc,kc)
+        end do
+
       call SolveImpVXYZ_X(beta*al*dx1q)
                        
       call SolveImpVXYZ_Y(beta*al*dx2q)

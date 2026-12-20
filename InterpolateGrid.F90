@@ -2,7 +2,7 @@
        istro3,stro3,intvar,kstarto,kendo)
 ! Trilinear interpolation to new grid for MPI
 ! continua.dat files.
-! assumes alx3 = 1
+! assumes alx3, rext, rext2 unchanged since the restart file was written
 !
 ! E.P. van der Poel 2012
       use param
@@ -35,12 +35,12 @@
       real :: bix1,bix2,biy1,biy2,biz1,biz2,bix,biy,biz
       integer :: j,k,i,l
       real :: sfcf,sfff,sccf,scff,sfcc,sffc,sccc,scfc
-      integer :: bici,bifi,bicj,bifj,bick,bifk
+      integer :: bici,bifi,bicj,bifj,bick,bifk,klo,khi
 
 !EP   Create old grid
       call gridnew(n1o,rext,0,1.0,tcold(1:n1o),tmold(1:n1o))
       call gridnew(n2o,rext2,0,1.0,rcold(1:n2o),rmold(1:n2o))
-      call gridnew(n3o,1.0d0,istro3,stro3,zzold(1:n3o),zmold(1:n3o))
+      call gridnew(n3o,alx3,istro3,stro3,zzold(1:n3o),zmold(1:n3o))
 
 !EP   2nd order extrapolation of grid
       tcold(0) = 2*tcold(1)-tcold(2)
@@ -61,7 +61,7 @@
 !EP   Create new grid
       call gridnew(n1,rext,0,1.0,tcnew,tmnew)
       call gridnew(n2,rext2,0,1.0,rcnew,rmnew)
-      call gridnew(n3,1.0d0,istr3,str3,zznew,zmnew)
+      call gridnew(n3,alx3,istr3,str3,zznew,zmnew)
       
       arrold(n1o,:,:) = arrold(1,:,:)
       arrold(:,n2o,:) = arrold(:,1,:)
@@ -97,23 +97,39 @@
       end select
 
 !EP   Fill top and bottom slab
-
+!     Plane 0 (below zold(1)) and plane n3o (above zold(n3o-1)) are
+!     not read from file.  Fill them by linear extrapolation to their
+!     z positions, the same way at both walls, on every rank whose
+!     read range reaches the wall (kstarto/kendo here are the ghosted
+!     bounds).  For vz (intvar=3) plane n3o is the top wall: vz=0.
 
        if(kstarto.le.1) then
         do i=1,n1o
           do j=1,n2o
-            arrold(i,j,0)=2.0*arrold(i,j,1)-arrold(i,j,2)
+            arrold(i,j,0)=arrold(i,j,1)+(arrold(i,j,1)-arrold(i,j,2)) &
+             *(zold(0)-zold(1))/(zold(1)-zold(2))
           enddo
         enddo
        endif
 
-       if(kendo.ge.n3o) then
+       if(kendo.ge.n3o-1) then
         do i=1,n1o
           do j=1,n2o
-            arrold(i,j,n3o)=2.0*arrold(i,j,n3o-1)-arrold(i,j,n3o-2)
+            if(intvar.eq.3) then
+             arrold(i,j,n3o)=0.d0
+            else
+             arrold(i,j,n3o)=arrold(i,j,n3o-1)                        &
+              +(arrold(i,j,n3o-1)-arrold(i,j,n3o-2))                   &
+              *(zold(n3o)-zold(n3o-1))/(zold(n3o-1)-zold(n3o-2))
+            endif
           enddo
         enddo
        endif
+
+      klo = kstarto
+      if(kstarto.le.1) klo = 0
+      khi = kendo
+      if(kendo.ge.n3o-1) khi = n3o
 
 !EP   INTERP
       do k=kstart,kend
@@ -157,27 +173,15 @@
       enddo
 30    continue
 
-      if(myid.eq.numtasks-1) then
-      if(bifk.lt.kstarto-1) then
+!     Valid old planes: kstarto..kendo were read from file; plane 0 /
+!     n3o are valid only where they were filled above (wall ranks).
+!     (The old check also accepted the unread planes kstarto-1 and
+!     kendo+1.)
+      if(bifk.lt.klo .or. bick.gt.khi) then
       write(*,*) "ERROR: INSUFFICIENT GHOSTS in inirea.F ",&
             "for myid: ",myid
-      write(*,*) "INCREASE BY: ",kstarto-bifk
+      write(*,*) "INCREASE BY: ",max(klo-bifk,bick-khi)
       call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
-      endif
-      elseif(myid.eq.0) then
-      if(bick.gt.kendo+1) then
-      write(*,*) "ERROR: INSUFFICIENT GHOSTS in inirea.F ",&
-            "for myid: ",myid
-      write(*,*) "INCREASE BY: ",bick-kendo
-      call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
-      endif
-      else
-      if(bifk.lt.kstarto-1.or.bick.gt.kendo+1) then
-      write(*,*) "ERROR: INSUFFICIENT GHOSTS in inirea.F ",&
-            "for myid: ",myid
-      write(*,*) "INCREASE BY: ",max(kstarto-bifk,bick-kendo)
-      call MPI_ABORT(MPI_COMM_WORLD,1,ierr)
-      endif
       endif
 
 !     Define
@@ -282,6 +286,20 @@
           rc(i)=rext*x3
         enddo
        endif
+
+!     tanh clustering, as istr3=4 in CreateGrid
+      if (istr.eq.4) then
+        rc(1)=0.0d0
+        do i=2,n
+          x3=float(2*i-n-1)/float(n-1)
+          rc(i)=(1+tanh(str*x3)/tanh(str))*0.5*rext
+        enddo
+      endif
+
+      if (istr.ne.0 .and. istr.ne.4 .and. istr.ne.6) then
+        write(*,*) 'gridnew: unsupported grid stretching istr=',istr
+        stop
+      endif
 
       if(istr.eq.6) then
       pi=2.0d0*asin(1.0d0)

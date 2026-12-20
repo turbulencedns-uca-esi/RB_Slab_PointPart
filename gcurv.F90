@@ -169,7 +169,7 @@
         call Dump3DFiles
        endif
        if(mod(time,toutpp).lt.dt) then
-          call part_write_continua(.true.)
+          if(withppart) call part_write_continua(.true.)
        end if
           
        if(time.gt.tmax) go to 333
@@ -184,7 +184,7 @@
 
         call WriteStats
         call mpi_write_continua
-        call part_write_continua(.false.)
+        if(withppart) call part_write_continua(.false.)
 
         if(ismaster) then
            write(6,*) 'Restart file updated at exit'
@@ -208,7 +208,7 @@
 
       call WriteStats
       call mpi_write_continua
-      call part_write_continua(.false.)
+      if(withppart) call part_write_continua(.false.)
 
       go to 167                                                         
 
@@ -253,6 +253,9 @@
 
       call dfftw_destroy_plan(fwd_plan)
       call dfftw_destroy_plan(bck_plan)
+#ifdef _OPENMP
+      call dfftw_cleanup_threads()
+#endif
 
       call h5close_f(hdf_error)
       

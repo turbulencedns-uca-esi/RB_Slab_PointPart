@@ -24,12 +24,18 @@
 !     ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !     Point particle routines
 
+!      First particle step: Euler (ONparticle=0) unless an AB2 history
+!      was restored from parthist.h5; ONparticle is set afterwards
+!      (skipped entirely without particles: InitPointP reads dbd(1))
+       if(withppart) then
        if(ONparticle.eq.0)then
          call InitPointP
-         ONparticle=1
+         if(pphist) ONparticle=1
        end if
        call UpdatePointParticlePosition
+       ONparticle=1
        call storeold
+       end if
 !
 !     ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -38,11 +44,9 @@
         al=alm(ns)
         ga=gam(ns)
         ro=rom(ns)
-        if(ntime.le.1) then
-         aldto = alm(1)*dt
-        else
-         aldto = al*dt
-        end if
+!       each RK substep uses its own alpha (the old ntime<=1 branch
+!       used alm(1) for all substeps of the first step)
+        aldto = al*dt
 
         call DefineIBMObject
 
@@ -56,6 +60,11 @@
         call ImplicitAndUpdateVZ
         call ImplicitAndUpdateTemp
 
+!       Two-way coupling: add the particle back-reaction computed at the
+!       end of the previous step to the predicted fields BEFORE the
+!       pressure projection, so the forced velocity is solenoidal
+        if(ns.eq.1 .and. istwoway .and. ONparticle.eq.1) call PPForceVel
+
         call update_lower_ghost(n1,n2,vx)
         call update_upper_ghost(n1,n2,vz)
         call update_both_ghosts(n1,n2,temp,kstart,kend)
@@ -67,6 +76,12 @@
 
         call CorrectPressure
         call CorrectVelocity
+
+!       CorrectVelocity only updates i<=n1m, j<=n2m: refresh the
+!       periodic copies read via ic+1/jc+1 (ExplicitTermsTemp/VZ,
+!       CalcMaxCFL, CentreVariables)
+        vx(n1,:,:) = vx(1,:,:)
+        vy(:,n2,:) = vy(:,1,:)
 
         call update_both_ghosts(n1,n2,vx,kstart,kend)
         call update_both_ghosts(n1,n2,vy,kstart,kend)
@@ -87,14 +102,14 @@
       call CentreVariables
 
       call CalcVorticity
-      call update_upper_ghost(n1m,n2m,vorx)
-      call update_upper_ghost(n1m,n2m,vory)
-      call update_upper_ghost(n1m,n2m,vorz)
+      call update_both_ghosts(n1,n2,vorx,kstart,kend)
+      call update_both_ghosts(n1,n2,vory,kstart,kend)
+      call update_both_ghosts(n1,n2,vorz,kstart,kend)
 
 !CS   Now solve for velocity of particles
       if(ONparticle.eq.1) then
        call CalcPointPVel
-       if(istwoway) call PPForceVel
+!      (its forcing is applied in the first RK substep of the next step)
       end if 
 
       end if

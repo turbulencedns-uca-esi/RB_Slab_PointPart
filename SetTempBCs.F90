@@ -30,7 +30,8 @@
         do j=1,n2m
          do i=1,n1m
       
-          ! Bottom boundary is fully adiabatic
+          ! Bottom plate: fixed temperature (lwtb=1, T=denbs=1);
+          ! lwtb=0 would make it adiabatic (zero flux)
           lwtb(i,j)=1.0
       
           ! Stripes in x direction
