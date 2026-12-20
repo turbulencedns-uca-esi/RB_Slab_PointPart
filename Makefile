@@ -47,7 +47,8 @@ OBJECTS = CalcMaxCFL.o CreateGrid.o SetTempBCs.o \
           SolveImpVZ_Z.o SolveImpTemp_Z.o  DefineIBMObject.o \
           tripvmy_line.o TimeMarcher.o CorrectVelocity.o GlobalQuantities.o InitPressureSolver.o Dump3DFiles.o \
           SolvePressureCorrection.o CalcDissipationNu.o InterpolateGrid.o LocateLargeDivergence.o CalcPlateNu.o \
-	  CalcVorticity.o CalcMaterialDerivative.o InitArrays.o ReadInputFile.o
+	  CalcVorticity.o CalcMaterialDerivative.o InitArrays.o ReadInputFile.o \
+	  TriPeriodicConst.o
 
 MODULES = param.o
 #============================================================================ 

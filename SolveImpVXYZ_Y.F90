@@ -11,39 +11,67 @@
 
       subroutine SolveImpVXYZ_Y(betadx)
 !EP   Solves tridiagonal system in j direction
+!     (periodic, constant coefficients: factorised once per call by
+!      TriPerConstSetup; all x-lines of a plane are swept together so
+!      the inner loop runs over contiguous memory)
       use param
       use local_arrays, only : rhs
       use mpi_param, only: kstart,kend
       implicit none
-      integer :: jc,kc,ic
+      integer :: jc,kc,ic,n
       real,intent(in) :: betadx
-      real, dimension(n2):: amjl,apjl,acjl,fjl
-      real :: ackl_b
+      real, dimension(n2m) :: p,q,s
+      real, dimension(n1m) :: fn,xn
+      real :: ackl_b,a,b,c,dninv
 
 !     betadx=beta*al
 
       ackl_b = 1.0/(1.0+2.0*betadx)
-      do jc=1,n2m
-       apjl(jc)=-betadx*ackl_b
-       acjl(jc)=1.0d0
-       amjl(jc)=-betadx*ackl_b
-      end do
+      a = -betadx*ackl_b
+      b = -betadx*ackl_b
+      c = 1.0d0
+      n = n2m
+      call TriPerConstSetup(n,a,b,c,p,q,s,dninv)
 
-      do kc=kstart,kend
 !$OMP  PARALLEL DO
 !$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic,fjl)
+!$OMP& PRIVATE(kc,jc,ic,fn,xn)
+      do kc=kstart,kend
+          do jc=1,n
+             do ic=1,n1m
+                rhs(ic,jc,kc)=rhs(ic,jc,kc)*ackl_b
+             enddo
+          enddo
           do ic=1,n1m
-             do jc=1,n2m
-                fjl(jc)=rhs(ic,jc,kc)*ackl_b
+             fn(ic) = rhs(ic,n,kc)
+             rhs(ic,1,kc) = rhs(ic,1,kc)*p(1)
+          enddo
+          do jc=2,n-1
+             do ic=1,n1m
+                rhs(ic,jc,kc) = (rhs(ic,jc,kc)-a*rhs(ic,jc-1,kc))*p(jc)
              enddo
-                call tripvmy_line(amjl,acjl,apjl,fjl,1,n2m,n2)
-             do jc=1,n2m
-                rhs(ic,jc,kc) = fjl(jc)  
+          enddo
+          do ic=1,n1m
+             rhs(ic,n,kc) = 0.d0
+          enddo
+          do jc=n-1,1,-1
+             do ic=1,n1m
+                rhs(ic,jc,kc) = rhs(ic,jc,kc)+q(jc)*rhs(ic,jc+1,kc)
              enddo
-          end do
-!$OMP  END PARALLEL DO
+          enddo
+          do ic=1,n1m
+             xn(ic) = (fn(ic)-b*rhs(ic,1,kc)-a*rhs(ic,n-1,kc))*dninv
+          enddo
+          do jc=1,n-1
+             do ic=1,n1m
+                rhs(ic,jc,kc) = xn(ic)*s(jc)+rhs(ic,jc,kc)
+             enddo
+          enddo
+          do ic=1,n1m
+             rhs(ic,n,kc) = xn(ic)
+          enddo
       end do 
+!$OMP  END PARALLEL DO
 
       return
       end

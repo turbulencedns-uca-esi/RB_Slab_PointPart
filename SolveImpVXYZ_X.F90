@@ -10,37 +10,65 @@
 
       subroutine SolveImpVXYZ_X(betadx)
 !EP   Solves tridiagonal system in i direction
+!     (periodic, constant coefficients: the elimination is factorised
+!      once per call by TriPerConstSetup instead of once per line)
       use param
       use local_arrays, only : rhs
       use mpi_param, only: kstart,kend
       implicit none
-      integer :: jc,kc,ic
+      integer :: jc,kc,ic,n,jb,je
+      integer, parameter :: nb=16
+      real :: fn(nb),xn(nb)
       real,intent(in) :: betadx
-      real, dimension(n1):: amil,apil,acil,fil
-      real :: ackl_b
+      real, dimension(n1m) :: p,q,s
+      real :: ackl_b,a,b,c,dninv
 
       ackl_b = 1.0/(1.0+2.0*betadx)
-      do ic=1,n1m
-       apil(ic)=-betadx*ackl_b
-       acil(ic)=1.0d0
-       amil(ic)=-betadx*ackl_b
-      end do
+      a = -betadx*ackl_b
+      b = -betadx*ackl_b
+      c = 1.0d0
+      n = n1m
+      call TriPerConstSetup(n,a,b,c,p,q,s,dninv)
 
-      do kc=kstart,kend
+!     The recurrence along x is serial for one line, so lines are swept
+!     in blocks of nb (j inner) to give the CPU independent work.
 !$OMP  PARALLEL DO
 !$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic,fil)
-          do jc=1,n2m
-             do ic=1,n1m
-                fil(ic)=rhs(ic,jc,kc)*ackl_b
+!$OMP& PRIVATE(kc,jb,je,jc,ic,fn,xn)
+      do kc=kstart,kend
+        do jb=1,n2m,nb
+          je=min(jb+nb-1,n2m)
+          do jc=jb,je
+             fn(jc-jb+1) = rhs(n,jc,kc)*ackl_b
+             rhs(1,jc,kc) = rhs(1,jc,kc)*ackl_b*p(1)
+          enddo
+          do ic=2,n-1
+             do jc=jb,je
+                rhs(ic,jc,kc) = (rhs(ic,jc,kc)*ackl_b-a*rhs(ic-1,jc,kc))*p(ic)
              enddo
-                call tripvmy_line(amil,acil,apil,fil,1,n1m,n1)
-             do ic=1,n1m
-                rhs(ic,jc,kc) = fil(ic)  
+          enddo
+          do jc=jb,je
+             rhs(n,jc,kc) = 0.d0
+          enddo
+          do ic=n-1,1,-1
+             do jc=jb,je
+                rhs(ic,jc,kc) = rhs(ic,jc,kc)+q(ic)*rhs(ic+1,jc,kc)
              enddo
-          end do
+          enddo
+          do jc=jb,je
+             xn(jc-jb+1) = (fn(jc-jb+1)-b*rhs(1,jc,kc)-a*rhs(n-1,jc,kc))*dninv
+          enddo
+          do ic=1,n-1
+             do jc=jb,je
+                rhs(ic,jc,kc) = xn(jc-jb+1)*s(ic)+rhs(ic,jc,kc)
+             enddo
+          enddo
+          do jc=jb,je
+             rhs(n,jc,kc) = xn(jc-jb+1)
+          enddo
+        end do
+      end do
 !$OMP  END PARALLEL DO
-      end do 
 
       return
       end
