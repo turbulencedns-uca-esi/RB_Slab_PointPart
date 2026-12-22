@@ -115,5 +115,4 @@ Set `NPOINTPART = 0` to run without particles.
 
 ## Notes
 
-- `AUDIT_REPORT.md` lists the bugs found and fixed in the 2026 audit, and how the fixes were checked.
 - The run stops with a message if the CFL is too large (fixed time step), dt becomes too small, the velocities diverge, or the divergence exceeds `RESID`.
