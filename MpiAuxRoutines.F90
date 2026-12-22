@@ -160,12 +160,10 @@
       implicit none
       integer, intent(in) :: sz
       real, intent(inout), dimension(1:sz) :: var
-      real, dimension(1:sz) :: buf
       
-       call MPI_ALLREDUCE(var,buf,sz, &
+       call MPI_ALLREDUCE(MPI_IN_PLACE,var,sz, &
         MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,ierr)
  
-       var = buf
 
       return
       end subroutine MpiAllSumReal1D
@@ -175,12 +173,10 @@
       implicit none
       integer, intent(in) :: sx,sy
       real, intent(inout), dimension(1:sx,1:sy) :: var
-      real, dimension(1:sx,1:sy) :: buf
       
-       call MPI_ALLREDUCE(var,buf,sx*sy, &
+       call MPI_ALLREDUCE(MPI_IN_PLACE,var,sx*sy, &
         MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,ierr)
  
-       var = buf
 
       return
       end subroutine MpiAllSumReal2D

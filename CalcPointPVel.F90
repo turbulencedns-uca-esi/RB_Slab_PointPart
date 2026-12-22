@@ -299,8 +299,10 @@ if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
 
       end do
 
-      call MpiBarrier
-
+!     Every particle is computed by exactly one rank (the others hold
+!     zeros), so these sums only share the results. aap, facc_for,
+!     drag_for, lift_for, buoy_for and renp are not summed: they are
+!     only used inside the loop above, for the particle being computed.
       call MpiAllSumReal1D(vxp,Npointpart)
       call MpiAllSumReal1D(vyp,Npointpart)
       call MpiAllSumReal1D(vzp,Npointpart)
@@ -316,15 +318,9 @@ if(bubind(6).ge.kstart-1.and.bubind(6).le.kendp-1)then
       call MpiAllSumReal1D(kalb1,Npointpart)
       call MpiAllSumReal1D(kalb2,Npointpart)
       call MpiAllSumReal1D(kalb3,Npointpart)
-    
-      call MpiAllSumReal2D(aap,Npointpart,3)
-      call MpiAllSumReal2D(facc_for,Npointpart,3)
-      call MpiAllSumReal2D(drag_for,Npointpart,3)
-      call MpiAllSumReal2D(lift_for,Npointpart,3)
-      call MpiAllSumReal2D(buoy_for,Npointpart,3) 
-      call MpiAllSumReal1D(renp,Npointpart)
+
       call MpiAllSumReal1D(dtempp,Npointpart)
-  
+
 !     ghost folding of the two-way forcing is done once, in PPForceVel
 
       return
