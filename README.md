@@ -1,5 +1,7 @@
 # Rayleigh–Bénard code with point particles
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25529424.svg)](https://doi.org/10.5281/zenodo.25529424)
+
 A Fortran 90 + MPI direct numerical simulation (DNS) code for Rayleigh–Bénard convection in a horizontally periodic slab. It is derived from AFiD. Lagrangian point particles can be added, with one-way or two-way coupling of momentum and heat.
 
 ## What it solves
@@ -138,7 +140,7 @@ The particle parameters are a further group of `input.nml`. Leave the group out,
 
 This code is released under the MIT License (see `LICENSE`). It derives from AFiD, which is in the public domain.
 
-If you use it, please cite the version you ran. Each GitHub release is archived with its own DOI, and `CITATION.cff` (the "Cite this repository" button on GitHub) gives the citation. Please also cite the method papers:
+If you use it, please cite the version you ran. Each GitHub release is archived on Zenodo with its own DOI; the concept DOI [10.5281/zenodo.25529424](https://doi.org/10.5281/zenodo.25529424) always resolves to the latest version, and `CITATION.cff` (the "Cite this repository" button on GitHub) gives the citation. Please also cite the method papers:
 - E. P. van der Poel, R. Ostilla-Mónico, J. Donners and R. Verzicco, "A pencil distributed finite difference code for strongly turbulent wall-bounded flows", *Computers & Fluids* 116, 10–16 (2015), doi:10.1016/j.compfluid.2015.04.007
 - R. Verzicco and P. Orlandi, "A finite-difference scheme for three-dimensional incompressible flows in cylindrical coordinates", *J. Comput. Phys.* 123, 402–414 (1996), doi:10.1006/jcph.1996.0033
 - M. R. Maxey and J. J. Riley, "Equation of motion for a small rigid sphere in a nonuniform flow", *Phys. Fluids* 26, 883–889 (1983), doi:10.1063/1.864230 (point-particle model)
