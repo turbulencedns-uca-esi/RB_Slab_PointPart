@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, together with the AFiD paper listed under references."
+title: "RB_Slab_PointPart: Rayleigh–Bénard DNS with Lagrangian point particles"
+abstract: "Fortran 90 + MPI finite-difference DNS of Rayleigh–Bénard convection in a horizontally periodic slab, derived from AFiD, with one- or two-way coupled point particles."
+type: software
+authors:
+  - family-names: Ostilla-Mónico
+    given-names: Rodolfo
+version: 1.0.0
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/turbulencedns-uca-esi/RB_Slab_PointPart"
+keywords:
+  - Rayleigh–Bénard convection
+  - direct numerical simulation
+  - point particles
+  - Fortran
+  - MPI
+references:
+  - type: article
+    title: "A pencil distributed finite difference code for strongly turbulent wall-bounded flows"
+    authors:
+      - family-names: van der Poel
+        given-names: Erwin P.
+      - family-names: Ostilla-Mónico
+        given-names: Rodolfo
+      - family-names: Donners
+        given-names: John
+      - family-names: Verzicco
+        given-names: Roberto
+    journal: Computers & Fluids
+    volume: 116
+    start: 10
+    end: 16
+    year: 2015
+    doi: 10.1016/j.compfluid.2015.04.007
+  - type: article
+    title: "A finite-difference scheme for three-dimensional incompressible flows in cylindrical coordinates"
+    authors:
+      - family-names: Verzicco
+        given-names: Roberto
+      - family-names: Orlandi
+        given-names: Paolo
+    journal: Journal of Computational Physics
+    volume: 123
+    start: 402
+    end: 414
+    year: 1996
+    doi: 10.1006/jcph.1996.0033
+  - type: article
+    title: "Equation of motion for a small rigid sphere in a nonuniform flow"
+    authors:
+      - family-names: Maxey
+        given-names: Martin R.
+      - family-names: Riley
+        given-names: James J.
+    journal: The Physics of Fluids
+    volume: 26
+    start: 883
+    end: 889
+    year: 1983
+    doi: 10.1063/1.864230

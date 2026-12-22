@@ -133,3 +133,12 @@ The particle parameters are a further group of `input.nml`. Leave the group out,
 ## Notes
 
 - The run stops with a message if the CFL is too large (fixed time step), dt becomes too small, the velocities diverge, or the divergence exceeds `resid`.
+
+## License and citation
+
+This code is released under the MIT License (see `LICENSE`). It derives from AFiD, which is in the public domain.
+
+If you use it, please cite the version you ran. Each GitHub release is archived with its own DOI, and `CITATION.cff` (the "Cite this repository" button on GitHub) gives the citation. Please also cite the method papers:
+- E. P. van der Poel, R. Ostilla-Mónico, J. Donners and R. Verzicco, "A pencil distributed finite difference code for strongly turbulent wall-bounded flows", *Computers & Fluids* 116, 10–16 (2015), doi:10.1016/j.compfluid.2015.04.007
+- R. Verzicco and P. Orlandi, "A finite-difference scheme for three-dimensional incompressible flows in cylindrical coordinates", *J. Comput. Phys.* 123, 402–414 (1996), doi:10.1006/jcph.1996.0033
+- M. R. Maxey and J. J. Riley, "Equation of motion for a small rigid sphere in a nonuniform flow", *Phys. Fluids* 26, 883–889 (1983), doi:10.1063/1.864230 (point-particle model)
