@@ -45,7 +45,7 @@ LINKSAFTER = -lfftw3 -llapack -lblas -lhdf5_fortran -lhdf5 -lz -ldl -lm
 
 ## Running
 
-Run `./boutnp` (or `mpirun -np N ./boutnp`) in a directory containing `input.nml`, `ppart.in`, and the empty folders `movie/` and `outputdir/`.
+Run `./boutnp` (or `mpirun -np N ./boutnp`) in a directory containing `input.nml` and the empty folders `movie/` and `outputdir/`.
 
 ### `input.nml`
 
@@ -88,23 +88,27 @@ A minimal `input.nml`:
 
 **Old `bou.in` files.** If there is no `input.nml`, the code reads `bou.in` in the old fixed layout. The `input_used.nml` it writes is then the converted namelist.
 
-### `ppart.in`
+### Point particles: `&particles`
 
-Set `NPOINTPART = 0` to run without particles.
+The particle parameters are a further group of `input.nml`. Leave the group out, or set `npart = 0`, to run without particles.
 
-| entry | meaning |
-|---|---|
-| `NPOINTPART` | number of particles |
-| `IRESETPART` | 1 = seed particles randomly (fixed seed) inside the box below, at rest relative to the fluid and at the local fluid temperature; 0 = read `outputdir/parthist.h5` |
-| `TOUTPPART` | interval for particle snapshots |
-| `1/FROUDE` | gravity on the particle (along −z), in free-fall units |
-| `STOKES_NR` | Stokes number (momentum response time) |
-| `RHO/RHO_F` | particle-to-fluid density ratio (sets β) |
-| `TH_STOKES` | thermal response time |
-| `TWOWAY` | 1 = particles feed momentum and heat back to the fluid |
-| `PART_DIAM` | particle diameter / `ALX3`; used for the particle volume in two-way coupling and the particle Reynolds number |
-| `CP_P/CP_F` | particle-to-fluid heat capacity ratio (two-way heat coupling) |
-| `LX_IN… LZ_IN`, `LX_OUT… LZ_OUT` | seeding box, as fractions of the domain size (start and end in each direction) |
+| entry | default | meaning |
+|---|---|---|
+| `npart` | 0 | number of particles |
+| `ireset_part` | 1 | 1 = seed particles randomly (fixed seed) inside the seeding box, moving with the fluid and at the local fluid temperature; 0 = read `outputdir/parthist.h5` |
+| `tout_part` | 10³⁰ | interval for particle snapshots |
+| `inv_froude` | 0 | 1/Fr: gravity on the particles (along −z), in free-fall units |
+| `stokes_number` | required | Stokes number (momentum response time) |
+| `density_ratio` | 1 | particle-to-fluid density ratio ρ_p/ρ_f (sets β) |
+| `thermal_stokes` | required | thermal response time |
+| `twoway` | 0 | 1 = particles feed momentum and heat back to the fluid |
+| `diameter` | required | particle diameter / `zlen`; used for the particle volume in two-way coupling and the particle Reynolds number |
+| `cp_ratio` | 1 | particle-to-fluid heat capacity ratio (two-way heat coupling) |
+| `seed_lo`, `seed_hi` | 0,0,0 and 1,1,1 | seeding box: start and end in x, y, z, as fractions of the domain size |
+
+`stokes_number`, `thermal_stokes` and `diameter` are only required when `npart > 0`. The `&particles` values used are also written to `input_used.nml`.
+
+**Old `ppart.in` files.** If `input.nml` has no `&particles` group, the code reads `ppart.in` in the old fixed layout. If that file is missing too, the run has no particles.
 
 ## Output
 

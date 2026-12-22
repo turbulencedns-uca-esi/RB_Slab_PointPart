@@ -1,6 +1,6 @@
 ! Run parameters (Fortran namelist). Entries can come in any order
 ! inside a group, "!" starts a comment, and anything left out keeps
-! its default (see README.md). The particle parameters are in ppart.in.
+! its default (see README.md). &particles holds the point particles.
 
 &grid
   nxm = 64, nym = 64, nzm = 64   ! cells in x, y (periodic) and z (wall-normal)
@@ -40,4 +40,19 @@
   tframe = 0.02        ! interval for 3D snapshots in movie/
   tsta = 0.0           ! start of statistics
   staread = 0          ! 1: continue statistics from stafield_data.h5
+/
+
+&particles
+  npart = 10              ! number of point particles (0: none)
+  ireset_part = 1         ! 1: seed randomly; 0: read outputdir/parthist.h5
+  tout_part = 0.05        ! interval for particle snapshots
+  inv_froude = 0.0        ! 1/Fr: gravity on the particles (along -z)
+  stokes_number = 0.0029
+  density_ratio = 1.01    ! rho_p/rho_f
+  thermal_stokes = 0.0028 ! thermal response time
+  twoway = 0              ! 1: particles act back on the fluid
+  diameter = 1.29e-5      ! particle diameter / zlen
+  cp_ratio = 1.0          ! cp_p/cp_f
+  seed_lo = 0.2, 0.2, 0.2 ! seeding box, as fractions of the domain
+  seed_hi = 0.8, 0.8, 0.8
 /

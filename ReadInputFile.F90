@@ -25,7 +25,7 @@
 !     Without input.nml the code reads bou.in in the old fixed layout.
 !     Either way rank 0 writes the values used to input_used.nml, which
 !     can be renamed to input.nml (this converts an old bou.in).
-!     The particle parameters stay in ppart.in.
+!     The particle parameters (&particles) are read by ReadPPartInput.
 
       subroutine ReadInputFile
       use param
