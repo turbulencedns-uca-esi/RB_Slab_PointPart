@@ -1,0 +1,43 @@
+! Run parameters (Fortran namelist). Entries can come in any order
+! inside a group, "!" starts a comment, and anything left out keeps
+! its default (see README.md). The particle parameters are in ppart.in.
+
+&grid
+  nxm = 64, nym = 64, nzm = 64   ! cells in x, y (periodic) and z (wall-normal)
+  xlen = 1.0, ylen = 1.0         ! periodic lengths
+  zlen = 1.0                     ! plate distance (default 1)
+  istr_z = 6, str_z = 25         ! z grid: 0 uniform, 4 tanh, 6 clipped Chebyshev
+/
+
+&timestep
+  dt = 1.0e-6          ! first (or fixed) time step
+  idtv = 1             ! 1: variable dt from cflmax, capped at dtmax; 0: fixed dt
+  cflmax = 1.2
+  dtmax = 0.1
+  cfllim = 1.0         ! fixed dt only: stop if CFL exceeds this
+  tmax = 10.0          ! final time (counted from the restart time)
+  ntst = 100000        ! maximum number of steps
+  walltimemax = 10.0   ! hours; restart files are written before stopping
+  tout = 1.0           ! interval for Nusselt numbers and checks
+  resid = 1.0e-2       ! stop if the divergence exceeds this
+  nsst = 3             ! 3: RK3, 1: Adams-Bashforth
+/
+
+&physics
+  rayleigh = 1.0e6
+  prandtl = 1.0
+/
+
+&walls
+  noslip_lower = 1, noslip_upper = 1   ! 1: no-slip, 0: free-slip
+/
+
+&run
+  nread = 0            ! 0: new run, 1: restart from continua_*.h5
+/
+
+&output
+  tframe = 0.02        ! interval for 3D snapshots in movie/
+  tsta = 0.0           ! start of statistics
+  staread = 0          ! 1: continue statistics from stafield_data.h5
+/

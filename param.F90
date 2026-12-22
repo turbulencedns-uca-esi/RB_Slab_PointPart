@@ -12,7 +12,8 @@
         real      :: rext,rext2
         real      :: ray,pra,dt,resid,cflmax
         integer   :: inslws,inslwn
-        integer   :: starea,tsta
+        integer   :: starea
+        real      :: tsta
         real      :: dtmax,cfllim ,walltimemax
         integer   :: nson,idtv
         real   :: tframe

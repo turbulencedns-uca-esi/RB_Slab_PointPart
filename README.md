@@ -41,39 +41,52 @@ FC = h5pfc -fdefault-real-8 -fdefault-double-8 -O2 -cpp
 LINKSAFTER = -lfftw3 -llapack -lblas -lhdf5_fortran -lhdf5 -lz -ldl -lm
 ```
 
-`job.sbatch` is an example Slurm script; adjust the account, modules and core count. The z planes are split among the MPI ranks, so use fewer ranks than `N3M`.
+`job.sbatch` is an example Slurm script; adjust the account, modules and core count. The z planes are split among the MPI ranks, so use fewer ranks than `nzm`.
 
 ## Running
 
-Run `./boutnp` (or `mpirun -np N ./boutnp`) in a directory containing `bou.in`, `ppart.in`, and the empty folders `movie/` and `outputdir/`.
+Run `./boutnp` (or `mpirun -np N ./boutnp`) in a directory containing `input.nml`, `ppart.in`, and the empty folders `movie/` and `outputdir/`.
 
-### `bou.in`
+### `input.nml`
 
-Each value line is preceded by a header line, which is skipped.
+The run parameters are a Fortran namelist, split into the groups below. Inside a group, entries are `name = value` in any order, and `!` starts a comment. Anything left out keeps its default. A misspelt name stops the run with a message naming the group. The repository's `input.nml` is a commented example.
 
-| entry | meaning |
-|---|---|
-| `N1M N2M N3M` | number of cells in x, y, z |
-| `NSST` | time scheme: > 1 is RK3 (use 3), otherwise AB2 |
-| `NWRIT` | unused |
-| `NREAD` | 0 = start from the initial condition in `CreateInitialConditions.F90`; 1 = restart from `continua_*.h5` |
-| `NTST` | maximum number of time steps |
-| `TPRINT` | unused |
-| `TPIN` | interval (in time units) for diagnostics: Nusselt numbers, CFL, divergence check, statistics |
-| `TMAX` | final time. On a restart it is counted from the restart time. |
-| `WALLTIMEMAX` | wall-clock limit in hours. Restart files and statistics are written before stopping. |
-| `ALX3` | domain height |
-| `ISTR3`, `STR3` | z grid: 0 = uniform; 4 = tanh clustering at both plates (strength `STR3`); 6 = clipped Chebyshev clustering (`STR3` = number of clipped points; larger means milder clustering) |
-| `REXT1 REXT2` | domain lengths in x and y |
-| `RA PRA` | Rayleigh and Prandtl numbers |
-| `DT` | initial (or fixed) time step |
-| `RESID` | stop if the maximum local divergence exceeds this value |
-| `CFLMAX` | target CFL when the time step is variable |
-| `TSTA` | time after which statistics are accumulated |
-| `STAREAD` | 1 = continue accumulating statistics from `stafield_data.h5` |
-| `inslws inslwn` | velocity condition at the bottom/top plate: 1 = no-slip, 0 = free-slip |
-| `IDTV` | 1 = variable time step (CFL = `CFLMAX`, capped at `DTMAX`); 0 = fixed `DT`, stop if CFL > `CFLLIM` |
-| `TFRAME` | interval for 3D snapshots in `movie/` |
+At startup, rank 0 writes every value it used to `input_used.nml`. Renaming that file to `input.nml` repeats the run exactly.
+
+| group | entry | default | meaning |
+|---|---|---|---|
+| `&grid` | `nxm`, `nym`, `nzm` | required | number of cells in x, y (periodic) and z (wall-normal) |
+| | `xlen`, `ylen` | required | domain lengths in x and y |
+| | `zlen` | 1 | plate distance |
+| | `istr_z`, `str_z` | 0, 0 | z grid: 0 = uniform; 4 = tanh clustering at both plates (strength `str_z`); 6 = clipped Chebyshev clustering (`str_z` = number of clipped points; larger means milder clustering) |
+| `&timestep` | `dt` | required | first (or fixed) time step |
+| | `idtv` | 1 | 1 = variable time step (CFL = `cflmax`, capped at `dtmax`); 0 = fixed `dt`, stop if CFL > `cfllim` |
+| | `cflmax` | 1.0 | target CFL with a variable time step |
+| | `dtmax` | `dt` | largest time step |
+| | `cfllim` | 1.0 | CFL limit with a fixed time step |
+| | `tmax` | 10³⁰ | final time. On a restart it is counted from the restart time. |
+| | `ntst` | very large | maximum number of time steps |
+| | `walltimemax` | 10¹⁰ | wall-clock limit in hours. Restart files and statistics are written before stopping. |
+| | `tout` | 1.0 | interval (in time units) for diagnostics: Nusselt numbers, CFL, divergence check, statistics |
+| | `resid` | 0.01 | stop if the maximum local divergence exceeds this value |
+| | `nsst` | 3 | time scheme: 3 = RK3, 1 = Adams–Bashforth |
+| `&physics` | `rayleigh` | required | Rayleigh number |
+| | `prandtl` | 1.0 | Prandtl number |
+| `&walls` | `noslip_lower`, `noslip_upper` | 1, 1 | velocity condition at the bottom/top plate: 1 = no-slip, 0 = free-slip |
+| `&run` | `nread` | 0 | 0 = start from the initial condition in `CreateInitialConditions.F90`; 1 = restart from `continua_*.h5` |
+| `&output` | `tframe` | 10³⁰ | interval for 3D snapshots in `movie/` |
+| | `tsta` | 0 | time after which statistics are accumulated |
+| | `staread` | 0 | 1 = continue accumulating statistics from `stafield_data.h5` |
+
+A minimal `input.nml`:
+
+```fortran
+&grid      nxm = 64, nym = 64, nzm = 64, xlen = 1.0, ylen = 1.0 /
+&timestep  dt = 1.0e-4, dtmax = 0.01, tmax = 50.0 /
+&physics   rayleigh = 1.0e6 /
+```
+
+**Old `bou.in` files.** If there is no `input.nml`, the code reads `bou.in` in the old fixed layout. The `input_used.nml` it writes is then the converted namelist.
 
 ### `ppart.in`
 
@@ -99,10 +112,10 @@ Set `NPOINTPART = 0` to run without particles.
 |---|---|
 | `nu_vol.out` | time, Nu from the volume-averaged ⟨w·T⟩, mean temperature |
 | `nu_plate.out` | time, Nu at the bottom plate, Nu at the top plate |
-| `nu_diss.out` | time, Nu from kinetic dissipation, Nu from thermal dissipation (after `TSTA`) |
-| `rms_vel.out` | time, volume rms of vx, vy, vz and of the total velocity (after `TSTA`) |
-| `stafield_master.h5`, `stafield_data.h5` | x-averaged statistics on the (y, z) plane, the grid and the averaging time (accumulated after `TSTA`) |
-| `movie/{pr,vx_,vy_,vz_,dn_}NNNNN.h5` | 3D snapshots of pressure, velocity and temperature every `TFRAME` |
+| `nu_diss.out` | time, Nu from kinetic dissipation, Nu from thermal dissipation (after `tsta`) |
+| `rms_vel.out` | time, volume rms of vx, vy, vz and of the total velocity (after `tsta`) |
+| `stafield_master.h5`, `stafield_data.h5` | x-averaged statistics on the (y, z) plane, the grid and the averaging time (accumulated after `tsta`) |
+| `movie/{pr,vx_,vy_,vz_,dn_}NNNNN.h5` | 3D snapshots of pressure, velocity and temperature every `tframe` |
 | `continua_{temp,vx,vy,vz}.h5`, `continua_grid.dat` | restart files, written at the end of a run or at the wall-time limit. A restart on a different grid is interpolated. |
 | `outputdir/parthist.h5` | particle restart file: positions (x, y, z, T), velocities and the AB2 history |
 | `outputdir/parthist_NNNNN.h5` | particle snapshots every `TOUTPPART` |
@@ -115,4 +128,4 @@ Set `NPOINTPART = 0` to run without particles.
 
 ## Notes
 
-- The run stops with a message if the CFL is too large (fixed time step), dt becomes too small, the velocities diverge, or the divergence exceeds `RESID`.
+- The run stops with a message if the CFL is too large (fixed time step), dt becomes too small, the velocities diverge, or the divergence exceeds `resid`.
