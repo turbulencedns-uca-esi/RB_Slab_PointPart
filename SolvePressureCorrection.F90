@@ -24,9 +24,9 @@
       real, dimension(n3m) :: acphT,drhs,apph,amph
       integer :: phpiv(n3m)
       integer :: jmh
-      real,allocatable,dimension(:,:,:) :: dpht
+      real,allocatable,dimension(:,:,:), save :: dpht
 
-      allocate(dpht(1:n3,1:n1,jstartp:jendp))
+      if(.not.allocated(dpht)) allocate(dpht(1:n3,1:n1,jstartp:jendp))
 
 
       do k=kstart,kend
@@ -133,7 +133,6 @@
 !$OMP  END PARALLEL DO
       end do
 
-      deallocate(dpht)
 
 
       return

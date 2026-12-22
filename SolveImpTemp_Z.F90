@@ -18,9 +18,9 @@
       real :: betadx,ackl_b,ackl_a,apw,amw
       real :: delb1,delb2,fcb,fnb,delt1,delt2,fct,fnt
       real :: amkT(n3m-1),ackT(n3m),apkT(n3m-1),appk(n3-3)
-      real, allocatable, dimension(:,:,:) :: rhst
+      real, allocatable, dimension(:,:,:), save :: rhst
 
-      allocate(rhst(1:n3,1:n1,jstart:jend))
+      if(.not.allocated(rhst)) allocate(rhst(1:n3,1:n1,jstart:jend))
 
 !$OMP  PARALLEL
 !$OMP  SINGLE
@@ -47,6 +47,49 @@
         ackl(kc)=1.0d0
         apkl(kc)=-ap3ssk(kc)*betadx*ackl_b
       enddo
+
+!     Same wall condition everywhere (the usual case): one matrix for
+!     all lines, factorised once and solved with one LAPACK call per y
+!     index. Otherwise each line gets its own matrix (below).
+      if(all(lwtb(1:n1m,jstart:jend).eq.lwtb(1,jstart)) .and. &
+         all(uwtb(1:n1m,jstart:jend).eq.uwtb(1,jstart))) then
+
+       ic=1
+       jc=jstart
+       apw = lwtb(ic,jc)*fcb*delb1 + (1.d0-lwtb(ic,jc))*fnb
+       ackl_a = -lwtb(ic,jc)*fcb*(delb1+delb2) - (1.d0-lwtb(ic,jc))*fnb
+       ackl_b=1.0d0/(1.-ackl_a*betadx)
+       ackl(1)=1.0d0
+       apkl(1)=-apw*betadx*ackl_b
+       fkl(1)=ackl_b
+       do kc=2,n3m-1
+         fkl(kc)=1./(1.-ac3ssk(kc)*betadx)
+       end do
+       amw = uwtb(ic,jc)*fct*delt1 + (1.d0-uwtb(ic,jc))*fnt
+       ackl_a = -uwtb(ic,jc)*fct*(delt1+delt2) - (1.d0-uwtb(ic,jc))*fnt
+       ackl_b = 1.0d0/(1.-betadx*ackl_a)
+       amkl(n3m)=-amw*ackl_b*betadx
+       ackl(n3m)=1.0d0
+       fkl(n3m)=ackl_b
+
+       amkT=amkl(2:n3m)
+       apkT=apkl(1:(n3m-1))
+       ackT=ackl(1:n3m)
+       call dgttrf(n3m,amkT,ackT,apkT,appk,ipkv,info)
+
+!$OMP  PARALLEL DO DEFAULT(SHARED) PRIVATE(jc,ic,kc,info)
+       do jc=jstart,jend
+        do ic=1,n1m
+         do kc=1,n3m
+          rhst(kc,ic,jc)=rhst(kc,ic,jc)*fkl(kc)
+         end do
+        end do
+        call dgttrs('N',n3m,n1m,amkT,ackT,apkT,appk,ipkv, &
+                    rhst(1,1,jc),n3,info)
+       end do
+!$OMP  END PARALLEL DO
+
+      else
 
       do jc=jstart,jend
 !$OMP  PARALLEL DO
@@ -93,6 +136,8 @@
 !$OMP  END PARALLEL DO
       end do
 
+      endif
+
       call PackR_UnpackZ(rhst(:,:,jstart:jend),rhs(:,:,kstart:kend))
 
       do kc=kstart,kend
@@ -107,7 +152,6 @@
 !$OMP  END PARALLEL DO
       enddo
 
-      if(allocated(rhst)) deallocate(rhst)
 
       return
       end

@@ -19,9 +19,9 @@
       integer :: jc,kc,info,ipkv(n3m),ic
       real :: betadx,ackl_b
       real :: amkT(n3m-1),ackT(n3m),apkT(n3m-1),appk(n3-3)
-      real,allocatable :: rhst(:,:,:)
+      real,allocatable, save :: rhst(:,:,:)
 
-      allocate(rhst(1:n3,1:n1,jstart:jend))
+      if(.not.allocated(rhst)) allocate(rhst(1:n3,1:n1,jstart:jend))
 
 
 !$OMP  PARALLEL
@@ -47,24 +47,22 @@
 !$OMP  END SINGLE
 !$OMP  END PARALLEL
 
+!     one LAPACK call per y index solves all n1m lines (the right-hand
+!     sides are the columns rhst(1:n3m,ic,jc), leading dimension n3)
+      do kc=1,n3m
+        fkl(kc)=1.0d0/(1.-ac3sk(kc)*betadx)
+      end do
+!$OMP  PARALLEL DO DEFAULT(SHARED) PRIVATE(jc,ic,kc,info)
       do jc=jstart,jend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(ic,kc,ackl_b,fkl,info)
          do ic=1,n1m
           do kc=1,n3m
-            ackl_b=1.0d0/(1.-ac3sk(kc)*betadx)
-            fkl(kc)=rhst(kc,ic,jc)*ackl_b
-          end do
-
-          call dgttrs('N',n3m,1,amkT,ackT,apkT,appk,ipkv,fkl,n3m,info)
-
-          do kc=1,n3m
-            rhst(kc,ic,jc)=fkl(kc)
+            rhst(kc,ic,jc)=rhst(kc,ic,jc)*fkl(kc)
           end do
          enddo
-!$OMP  END PARALLEL DO
+         call dgttrs('N',n3m,n1m,amkT,ackT,apkT,appk,ipkv, &
+                     rhst(1,1,jc),n3,info)
       end do
+!$OMP  END PARALLEL DO
 
       call PackR_UnpackZ(rhst(:,:,jstart:jend),rhs(:,:,kstart:kend))
 
@@ -80,7 +78,6 @@
 !$OMP  END PARALLEL DO
       enddo
 
-      deallocate(rhst)
 
       return
       end
