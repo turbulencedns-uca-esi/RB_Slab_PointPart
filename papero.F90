@@ -5,13 +5,13 @@
       implicit none
       character(len=4) :: dummy
       integer :: n,ns,nt
-      real :: ts,te
+      real(dp) :: ts,te
 
       call InitializeMPI
 
       nt = 0
-!$OMP  PARALLEL
-!$OMP& REDUCTION(+:nt)
+!$OMP  PARALLEL &
+!$OMP  REDUCTION(+:nt)
       nt = nt + 1
 !$OMP  END PARALLEL
 

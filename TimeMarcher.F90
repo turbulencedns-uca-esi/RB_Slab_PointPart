@@ -19,7 +19,7 @@
       use pointparticle
       implicit none
       integer :: ns,i,j,k
-      real :: cksum2, mck2
+      real(dp) :: cksum2, mck2
 
 !     ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !     Point particle routines

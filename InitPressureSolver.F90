@@ -19,9 +19,9 @@
       parameter(FFTW_ESTIMATE=64, FFTW_UNALIGNED=2)
       parameter(FFTW_FLAGS=FFTW_ESTIMATE+FFTW_UNALIGNED)
       integer  :: kc,km,kp,i,j
-      real :: ugmmm,a33icc,a33icp
-      real, dimension(n2m,n1m) :: xr
-      complex, dimension(n2mh,n1m) :: xa
+      real(dp) :: ugmmm,a33icc,a33icp
+      real(dp), dimension(n2m,n1m) :: xr
+      complex(dp), dimension(n2mh,n1m) :: xa
 #ifdef _OPENMP
       integer :: nt,fftw_info
 #endif
@@ -44,7 +44,7 @@
         ao(i)=-(n1m-i+1)*2.d0*pi
       enddo
       do i=1,n1m
-        ak1(i)=2.d0*(1.d0-dcos(ao(i)/n1m))*(float(n1m)/rext)**2
+        ak1(i)=2.d0*(1.d0-dcos(ao(i)/n1m))*(real(n1m,dp)/rext)**2
       enddo
 
       do j=1,n2mh
@@ -54,7 +54,7 @@
         ap(j)=-(n2m-j+1)*2.d0*pi
       enddo
       do j=1,n2m
-        ak2(j)=2.d0*(1.d0-dcos(ap(j)/n2m))*(float(n2m)/rext2)**2
+        ak2(j)=2.d0*(1.d0-dcos(ap(j)/n2m))*(real(n2m,dp)/rext2)**2
       enddo
 
 #ifdef _OPENMP

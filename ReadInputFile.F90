@@ -38,7 +38,7 @@
 !     namelist entries (names as the user sees them)
       integer :: nxm, nym, nzm, istr_z, noslip_lower, noslip_upper
       integer :: staread
-      real :: xlen, ylen, zlen, str_z, rayleigh, prandtl, tout
+      real(dp) :: xlen, ylen, zlen, str_z, rayleigh, prandtl, tout
 
       namelist /grid/ nxm, nym, nzm, xlen, ylen, zlen, istr_z, str_z
       namelist /timestep/ dt, ntst, tmax, walltimemax, tout, idtv, dtmax, &
@@ -50,28 +50,28 @@
 
 !     defaults (-1: required)
       nxm = -1; nym = -1; nzm = -1
-      xlen = -1.0; ylen = -1.0; zlen = 1.0
-      istr_z = 0; str_z = 0.0
-      dt = -1.0
+      xlen = -1.0d0; ylen = -1.0d0; zlen = 1.0d0
+      istr_z = 0; str_z = 0.0d0
+      dt = -1.0d0
       ntst = huge(1)/2
       tmax = 1.0d30
       walltimemax = 1.0d10       ! hours
-      tout = 1.0
+      tout = 1.0d0
       idtv = 1
-      dtmax = -1.0               ! -1: same as dt
-      cflmax = 1.0
-      cfllim = 1.0
+      dtmax = -1.0d0               ! -1: same as dt
+      cflmax = 1.0d0
+      cfllim = 1.0d0
       resid = 1.0d-2
       nsst = 3
-      rayleigh = -1.0
-      prandtl = 1.0
+      rayleigh = -1.0d0
+      prandtl = 1.0d0
       noslip_lower = 1; noslip_upper = 1
       nread = 0
       tframe = 1.0d30
-      tsta = 0.0
+      tsta = 0.0d0
       staread = 0
       nwrit = 0
-      tprint = 0.0
+      tprint = 0.0d0
 
       inquire(file='input.nml', exist=ex)
       if(ex) then
@@ -171,7 +171,7 @@
       n2mh=n2m/2+1
       n2mp=n2mh+1
 
-      walltimemax=walltimemax*60.*60.
+      walltimemax=walltimemax*60.d0*60.d0
 
       return
 

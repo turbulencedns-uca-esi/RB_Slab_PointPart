@@ -16,7 +16,7 @@
       use mpi_param, only: kstart,kend
       implicit none
       integer :: kc,kp,jp,jm,jc,ic,im,ip,km
-      real    :: fkm,fkp,udz
+      real(dp)    :: fkm,fkp,udz
 
       do kc=kstart,kend
       kp=kc+1
@@ -46,15 +46,15 @@
 
          vorz(ic,jc,kc) =   & 
           ((vy(ip,jc,kc)+vy(ip,jp,kc)-vy(im,jc,kc)-vy(im,jp,kc))*dx1- &
-           (vx(ip,jp,kc)+vx(ic,jp,kc)-vx(ip,jm,kc)-vx(ic,jm,kc))*dx2)*0.25
+           (vx(ip,jp,kc)+vx(ic,jp,kc)-vx(ip,jm,kc)-vx(ic,jm,kc))*dx2)*0.25d0
 
          vory(ic,jc,kc) =   &
            ((vx(ip,jc,kp)+vx(ic,jc,kp))*fkp                        &
            -(vx(ip,jc,km)+vx(ic,jc,km))*fkm)*0.5d0*udz -            &
-            (vz(ip,jc,kc)+vz(ip,jc,kp)-vz(im,jc,kc)-vz(im,jc,kp))*dx1*0.25
+            (vz(ip,jc,kc)+vz(ip,jc,kp)-vz(im,jc,kc)-vz(im,jc,kp))*dx1*0.25d0
 
           vorx(ic,jc,kc) =  & 
-           (vz(ic,jp,kc)+vz(ic,jp,kp)-vz(ic,jm,kc)-vz(ic,jm,kp))*dx2*0.25- &
+           (vz(ic,jp,kc)+vz(ic,jp,kp)-vz(ic,jm,kc)-vz(ic,jm,kp))*dx2*0.25d0- &
            ((vy(ic,jp,kp)+vy(ic,jc,kp))*fkp                        &
            -(vy(ic,jp,km)+vy(ic,jc,km))*fkm)*0.5d0*udz
 

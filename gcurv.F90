@@ -9,8 +9,8 @@
 
       implicit none
       integer :: ntstf, l, hdf_error
-      real    :: cflm,dmax
-      real    :: ti(2), tin(3)
+      real(dp)    :: cflm,dmax
+      real(dp)    :: ti(2), tin(3)
 
       tin(1) = MPI_WTIME()
       
@@ -122,7 +122,7 @@
          if(dt.gt.dtmax) dt=dtmax
         endif
 
-        if(dt.lt. 0.00000001d0) go to 166
+        if(.not.(dt.ge.0.00000001d0)) go to 166
 
        else
 
@@ -146,7 +146,7 @@
   306 continue                                                          
 
        call GlobalQuantities
-       if(vmax(1).gt.1000.d0.and.vmax(2).gt.1000.d0) go to 266
+       if(.not.(maxval(vmax).le.1000.d0)) go to 266
        call CalcMaxCFL(cflm)
        call CheckDivergence(dmax)
        call CalcPlateNu
@@ -161,7 +161,7 @@
         cflm=cflm*dt
        endif
 
-       if(dmax.gt.resid) go to 169
+       if(.not.(dmax.le.resid)) go to 169
 
   305 continue                                                          
 

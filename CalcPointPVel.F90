@@ -13,23 +13,23 @@
 
       integer inp
       integer bubind(6)
-      real pos(3),qInt(7),dmatInt(3)
-      real uxn,uyn,uzn,vxn,vyn,vzn,omexn,omeyn,omezn
-      real uxn1,uyn1,uzn1,vxn1,vyn1,vzn1,omexn1,omeyn1,omezn1
-      real kalbxn,kalbyn,kalbzn,kalbxn1,kalbyn1,kalbzn1
-      real tau_b,fdrag,renp_temp
-      real Forxn,Foryn,Forzn,Forxn1,Foryn1,Forzn1
-      real Adn1                 ! Diagonal matrix entries
-      real Aoxn1,Aoyn1,Aozn1    ! Off-diagonal matrix entries
-      real RHSx,RHSy,RHSz
-      real qheatbub
+      real(dp) :: pos(3),qInt(7),dmatInt(3)
+      real(dp) :: uxn,uyn,uzn,vxn,vyn,vzn,omexn,omeyn,omezn
+      real(dp) :: uxn1,uyn1,uzn1,vxn1,vyn1,vzn1,omexn1,omeyn1,omezn1
+      real(dp) :: kalbxn,kalbyn,kalbzn,kalbxn1,kalbyn1,kalbzn1
+      real(dp) :: tau_b,fdrag,renp_temp
+      real(dp) :: Forxn,Foryn,Forzn,Forxn1,Foryn1,Forzn1
+      real(dp) :: Adn1                 ! Diagonal matrix entries
+      real(dp) :: Aoxn1,Aoyn1,Aozn1    ! Off-diagonal matrix entries
+      real(dp) :: RHSx,RHSy,RHSz
+      real(dp) :: qheatbub
 
       integer i,j,k,ist,jst,kst,kendp,kwall
       integer iis(0:1),jjs(0:1),kks(0:1)
       integer dum,inb,li,lj,lk
-      real fBox(8,4),ffrcpart(4),posp(3)
-      real Volbub,dbub,Volcell
-      real dummy
+      real(dp) :: fBox(8,4),ffrcpart(4),posp(3)
+      real(dp) :: Volbub,dbub,Volcell
+      real(dp) :: dummy
 
 !     print*,'Beginning bubblesolve'      
       aap(1:Npointpart,1:3) = 0.d0
@@ -42,19 +42,19 @@
       renp(:) = 0.d0
 
       if(istwoway) then
-       for_xc_part=0.0
-       for_yc_part=0.0
-       for_zc_part=0.0
-       for_tc_part=0.0
+       for_xc_part=0.0d0
+       for_yc_part=0.0d0
+       for_zc_part=0.0d0
+       for_tc_part=0.0d0
       end if
 
 
       do inp=1,Npointpart
 
 !     ------------------------------------------------
-      Forxn=0.0 ; Foryn=0.0 ; Forzn=0.0
-      Forxn1=0.0; Foryn1=0.0; Forzn1=0.0
-      Aoxn1=0.0 ; Aoyn1=0.0 ; Aozn1=0.0
+      Forxn=0.0d0 ; Foryn=0.0d0 ; Forzn=0.0d0
+      Forxn1=0.0d0; Foryn1=0.0d0; Forzn1=0.0d0
+      Aoxn1=0.0d0 ; Aoyn1=0.0d0 ; Aozn1=0.0d0
 !     ------------------------------------------------
       ! Get positions
       pos(1)=xp(inp,1)

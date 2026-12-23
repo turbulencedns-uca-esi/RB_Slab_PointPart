@@ -10,36 +10,36 @@
       use mpi_param, only: kstart,kend
       implicit none
       integer :: istro3
-      real :: stro3
+      real(dp) :: stro3
       integer,intent(in) :: intvar,n2o,n3o,n1o
       integer,intent(in) :: kstarto,kendo
  
-      real,intent(out),dimension(1:n1,1:n2,kstart:kend) :: arrnew
-      real,dimension(1:n1o,1:n2o,kstarto-1:kendo+1) :: arrold
-      real,dimension(0:n1o+1) :: tcold,tmold
-      real,dimension(1:n1) :: tcnew,tmnew
-      real,dimension(0:n2o+1) :: rcold,rmold
-      real,dimension(1:n2) :: rcnew,rmnew
-      real,dimension(0:n3o+1) :: zzold,zmold
-      real,dimension(1:n3) :: zznew,zmnew
+      real(dp),intent(out),dimension(1:n1,1:n2,kstart:kend) :: arrnew
+      real(dp),dimension(1:n1o,1:n2o,kstarto-1:kendo+1) :: arrold
+      real(dp),dimension(0:n1o+1) :: tcold,tmold
+      real(dp),dimension(1:n1) :: tcnew,tmnew
+      real(dp),dimension(0:n2o+1) :: rcold,rmold
+      real(dp),dimension(1:n2) :: rcnew,rmnew
+      real(dp),dimension(0:n3o+1) :: zzold,zmold
+      real(dp),dimension(1:n3) :: zznew,zmnew
 
-      real, dimension(0:n1o+1) :: xold
-      real, dimension(0:n2o+1) :: yold
-      real, dimension(0:n3o+1) :: zold
-      real, dimension(1:n1) :: xnew
-      real, dimension(1:n2) :: ynew
-      real, dimension(1:n3) :: znew
+      real(dp), dimension(0:n1o+1) :: xold
+      real(dp), dimension(0:n2o+1) :: yold
+      real(dp), dimension(0:n3o+1) :: zold
+      real(dp), dimension(1:n1) :: xnew
+      real(dp), dimension(1:n2) :: ynew
+      real(dp), dimension(1:n3) :: znew
 
-      real :: bn(6),an(8)
+      real(dp) :: bn(6),an(8)
 
-      real :: bix1,bix2,biy1,biy2,biz1,biz2,bix,biy,biz
+      real(dp) :: bix1,bix2,biy1,biy2,biz1,biz2,bix,biy,biz
       integer :: j,k,i,l
-      real :: sfcf,sfff,sccf,scff,sfcc,sffc,sccc,scfc
+      real(dp) :: sfcf,sfff,sccf,scff,sfcc,sffc,sccc,scfc
       integer :: bici,bifi,bicj,bifj,bick,bifk,klo,khi
 
 !EP   Create old grid
-      call gridnew(n1o,rext,0,1.0,tcold(1:n1o),tmold(1:n1o))
-      call gridnew(n2o,rext2,0,1.0,rcold(1:n2o),rmold(1:n2o))
+      call gridnew(n1o,rext,0,1.0d0,tcold(1:n1o),tmold(1:n1o))
+      call gridnew(n2o,rext2,0,1.0d0,rcold(1:n2o),rmold(1:n2o))
       call gridnew(n3o,alx3,istro3,stro3,zzold(1:n3o),zmold(1:n3o))
 
 !EP   2nd order extrapolation of grid
@@ -59,8 +59,8 @@
       zmold(n3o+1) = 2*zmold(n3o)-zmold(n3o-1)
 
 !EP   Create new grid
-      call gridnew(n1,rext,0,1.0,tcnew,tmnew)
-      call gridnew(n2,rext2,0,1.0,rcnew,rmnew)
+      call gridnew(n1,rext,0,1.0d0,tcnew,tmnew)
+      call gridnew(n2,rext2,0,1.0d0,rcnew,rmnew)
       call gridnew(n3,alx3,istr3,str3,zznew,zmnew)
       
       arrold(n1o,:,:) = arrold(1,:,:)
@@ -229,15 +229,16 @@
       end
 
       subroutine interptrilin(bix,biy,biz,an,bn,ans)
+      use precision_mod, only: dp
       implicit none
       
-      real, intent(in) :: bix,biy,biz
-      real,intent(in) :: bn(6),an(8)
-      real, intent(out) :: ans
+      real(dp), intent(in) :: bix,biy,biz
+      real(dp),intent(in) :: bn(6),an(8)
+      real(dp), intent(out) :: ans
 
-      real :: bix1,bix2,biy1,biy2,biz1,biz2
-      real :: afifjck,acifjck,aficjck,acicjck
-      real :: afifjfk,acifjfk,aficjfk,acicjfk,dxdydz
+      real(dp) :: bix1,bix2,biy1,biy2,biz1,biz2
+      real(dp) :: afifjck,acifjck,aficjck,acicjck
+      real(dp) :: afifjfk,acifjfk,aficjfk,acicjfk,dxdydz
       
 
       aficjfk = an(1)
@@ -256,7 +257,7 @@
       biz1 = bn(5)
       biz2 = bn(6)
 
-      dxdydz = 1.0/((bix2-bix1)*(biy2-biy1)*(biz2-biz1))
+      dxdydz = 1.0d0/((bix2-bix1)*(biy2-biy1)*(biz2-biz1))
 
       ans = (aficjfk*(bix2-bix)*(biy-biy1)*(biz2-biz) &
             +afifjfk*(bix2-bix)*(biy2-biy)*(biz2-biz) &
@@ -271,18 +272,19 @@
       end
 
       subroutine gridnew(n,rext,istr,str,rc,rm)
+      use precision_mod, only: dp
       implicit none
-      double precision,intent(in) :: rext,str
-      double precision,dimension(1:n),intent(out) :: rc,rm
-      double precision,dimension(1:n) :: etaz
-      double precision,dimension(1:n+400) :: etazm
-      double precision :: x3,etain,delet,pi
+      real(dp),intent(in) :: rext,str
+      real(dp),dimension(1:n),intent(out) :: rc,rm
+      real(dp),dimension(1:n) :: etaz
+      real(dp),dimension(1:n+400) :: etazm
+      real(dp) :: x3,etain,delet,pi
       integer,intent(in) :: n,istr
       integer :: i,n3mo,nclip
 
       if (istr.eq.0) then
         do i=1,n
-          x3=real(i-1)/real(n-1)
+          x3=real(i-1,dp)/real(n-1,dp)
           rc(i)=rext*x3
         enddo
        endif
@@ -291,8 +293,8 @@
       if (istr.eq.4) then
         rc(1)=0.0d0
         do i=2,n
-          x3=float(2*i-n-1)/float(n-1)
-          rc(i)=(1+tanh(str*x3)/tanh(str))*0.5*rext
+          x3=real(2*i-n-1,dp)/real(n-1,dp)
+          rc(i)=(1+tanh(str*x3)/tanh(str))*0.5d0*rext
         enddo
       endif
 
@@ -306,7 +308,7 @@
       nclip = int(str)
       n3mo = n+nclip+nclip
       do i=1,n3mo
-        etazm(i)=+cos(pi*(float(i)-0.5)/float(n3mo))
+        etazm(i)=+cos(pi*(real(i,dp)-0.5d0)/real(n3mo,dp))
       end do
       do i=1,n
         etaz(i)=etazm(i+nclip)
@@ -314,11 +316,11 @@
       delet = etaz(1)-etaz(n)
       etain = etaz(1)
       do i=1,n
-        etaz(i)=etaz(i)/(0.5*delet)
+        etaz(i)=etaz(i)/(0.5d0*delet)
       end do
-      rc(1) = 0.0
+      rc(1) = 0.0d0
       do i=2,n-1
-        rc(i) = rext*(1.-etaz(i))*0.5
+        rc(i) = rext*(1.d0-etaz(i))*0.5d0
       end do
       rc(n) = rext
       endif

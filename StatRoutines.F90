@@ -16,19 +16,19 @@
       use stat_arrays
       use mpih
       implicit none
-      real :: my_vy_rms_vol,my_vx_rms_vol,my_vz_rms_vol
-      real :: my_vxvyvz_rms_vol,vy_rms_vol,vx_rms_vol
-      real :: vz_rms_vol,vxvyvz_rms_vol
-      real :: lvol,volt,usn1m,rradpr
+      real(dp) :: my_vy_rms_vol,my_vx_rms_vol,my_vz_rms_vol
+      real(dp) :: my_vxvyvz_rms_vol,vy_rms_vol,vx_rms_vol
+      real(dp) :: vz_rms_vol,vxvyvz_rms_vol
+      real(dp) :: lvol,volt,usn1m,rradpr
       integer :: i,j,k
 
       timeint_cdsp = timeint_cdsp + 1
 
 768   format(6e20.10)
 
-      pi = 2.*asin(1.)
+      pi = 2.d0*asin(1.d0)
 
-      usn1m = 1.0/n1m
+      usn1m = 1.0d0/n1m
 
       my_vx_rms_vol = 0.0d0
       my_vy_rms_vol = 0.0d0
@@ -37,11 +37,11 @@
 
       do k=kstart,kend
       lvol = g3rm(k)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(i,j)
-!$OMP& REDUCTION(+:my_vx_rms_vol,my_vy_rms_vol)
-!$OMP& REDUCTION(+:my_vz_rms_vol,my_vxvyvz_rms_vol)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(i,j) &
+!$OMP  REDUCTION(+:my_vx_rms_vol,my_vy_rms_vol) &
+!$OMP  REDUCTION(+:my_vz_rms_vol,my_vxvyvz_rms_vol)
          do j=1,n2m
             do i=1,n1m
                vx_me(j,k) = vx_me(j,k) + vx(i,j,k)*usn1m
@@ -52,7 +52,7 @@
                vy_rms(j,k) = vy_rms(j,k) + vy(i,j,k)**2*usn1m
                vz_rms(j,k) = vz_rms(j,k) + vz(i,j,k)**2*usn1m
                temp_rms(j,k) = temp_rms(j,k) + temp(i,j,k)**2*usn1m
-               tempvz_me(j,k) = tempvz_me(j,k) + temp(i,j,k)*(vz(i,j,k+1)+vz(i,j,k))*usn1m*0.5
+               tempvz_me(j,k) = tempvz_me(j,k) + temp(i,j,k)*(vz(i,j,k+1)+vz(i,j,k))*usn1m*0.5d0
 
                my_vx_rms_vol = my_vx_rms_vol + lvol*vx(i,j,k)**2
                my_vy_rms_vol = my_vy_rms_vol + lvol*vy(i,j,k)**2
@@ -60,7 +60,7 @@
                my_vxvyvz_rms_vol = my_vxvyvz_rms_vol + lvol*( &
                 (vx(i+1,j,k)+vx(i,j,k))**2+ &
                 (vy(i,j+1,k)+vy(i,j,k))**2+ &
-                (vz(i,j,k+1)+vz(i,j,k))**2)*0.25 
+                (vz(i,j,k+1)+vz(i,j,k))**2)*0.25d0 
             end do
          end do
 !$OMP  END PARALLEL DO
@@ -77,7 +77,7 @@
 
 
       if(myid.eq.0) then
-        volt = 1.d0/(real(n1m)*real(n2m)*real(n3m))
+        volt = 1.d0/(real(n1m,dp)*real(n2m,dp)*real(n3m,dp))
         rradpr=dsqrt(ray/pra)
         vx_rms_vol=dsqrt(vx_rms_vol*volt)*rradpr
         vy_rms_vol=dsqrt(vy_rms_vol*volt)*rradpr
@@ -825,9 +825,9 @@
 !EP   Initialize to 0
 
       do k=kstart,kend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j)
       do j=1,n2m
        vx_me(j,k)    =0.0d0
        vy_me(j,k)    =0.0d0

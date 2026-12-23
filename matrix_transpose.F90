@@ -1,13 +1,14 @@
-c===========================================
-c     Transposes between z-slabs (aa(i,j,k), k in kstart..kend) and
-c     y-pencils (bb(k,i,j), j in jstart..jend) for the z solves.
-c     The buffers are kept between calls (allocating them each time
-c     cost a page fault per 4 kB), and the loops over the k-first
-c     array run k innermost so that it is accessed contiguously.
-c===========================================
+!===========================================
+!     Transposes between z-slabs (aa(i,j,k), k in kstart..kend) and
+!     y-pencils (bb(k,i,j), j in jstart..jend) for the z solves.
+!     The buffers are kept between calls (allocating them each time
+!     cost a page fault per 4 kB), and the loops over the k-first
+!     array run k innermost so that it is accessed contiguously.
+!===========================================
       module transpose_bufs
+      use precision_mod, only: dp
       implicit none
-      real, allocatable :: sbuf(:), rbuf(:)
+      real(dp), allocatable :: sbuf(:), rbuf(:)
       integer, allocatable :: cnts(:), cntr(:), disps(:), dispr(:)
       contains
       subroutine EnsureBufs(ns,nr,np)
@@ -27,10 +28,11 @@ c===========================================
       end subroutine EnsureBufs
       end module transpose_bufs
 
-c===========================================
-c     z-slabs -> y-pencils. n2a is the y size of aa; cntj/offj give
-c     the y split (countj/offsetj, or countjp/offsetjp).
+!===========================================
+!     z-slabs -> y-pencils. n2a is the y size of aa; cntj/offj give
+!     the y split (countj/offsetj, or countjp/offsetjp).
       subroutine TransZR(aa,bb,n2a,jlo,jhi,cntj,offj)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n1,n3
@@ -38,8 +40,8 @@ c     the y split (countj/offsetj, or countjp/offsetjp).
       implicit none
       integer, intent(in) :: n2a,jlo,jhi
       integer, intent(in) :: cntj(0:numtasks-1),offj(0:numtasks-1)
-      real, intent(in) :: aa(1:n1,1:n2a,kstart:kend)
-      real, intent(out) :: bb(1:n3,1:n1,jlo:jhi)
+      real(dp), intent(in) :: aa(1:n1,1:n2a,kstart:kend)
+      real(dp), intent(out) :: bb(1:n3,1:n1,jlo:jhi)
       integer :: i,j,k,kk,nc,nc0,nd,dr,dz,offr,offz,ns,nr
 
       nd=jhi-jlo+1
@@ -67,9 +69,9 @@ c     the y split (countj/offsetj, or countjp/offsetjp).
           enddo
         enddo
       enddo
-      call MPI_ALLTOALLV(sbuf, cnts,disps, MDP,
-     &                  rbuf, cntr,dispr, MDP,
-     &                  MPI_COMM_WORLD, ierr)
+      call MPI_ALLTOALLV(sbuf, cnts,disps, MDP, &
+                        rbuf, cntr,dispr, MDP, &
+                        MPI_COMM_WORLD, ierr)
 
       nc0=0
       do kk = 0, numtasks-1
@@ -87,9 +89,10 @@ c     the y split (countj/offsetj, or countjp/offsetjp).
       enddo
       end subroutine TransZR
 
-c===========================================
-c     y-pencils -> z-slabs (inverse of TransZR)
+!===========================================
+!     y-pencils -> z-slabs (inverse of TransZR)
       subroutine TransRZ(aa,bb,n2b,jlo,jhi,cntj,offj)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n1,n3
@@ -97,8 +100,8 @@ c     y-pencils -> z-slabs (inverse of TransZR)
       implicit none
       integer, intent(in) :: n2b,jlo,jhi
       integer, intent(in) :: cntj(0:numtasks-1),offj(0:numtasks-1)
-      real, intent(in) :: aa(1:n3,1:n1,jlo:jhi)
-      real, intent(out) :: bb(1:n1,1:n2b,kstart:kend)
+      real(dp), intent(in) :: aa(1:n3,1:n1,jlo:jhi)
+      real(dp), intent(out) :: bb(1:n1,1:n2b,kstart:kend)
       integer :: i,j,k,kk,nc,nc0,nd,dr,dz,offr,offz
 
       nd=jhi-jlo+1
@@ -127,9 +130,9 @@ c     y-pencils -> z-slabs (inverse of TransZR)
         enddo
         nc0 = nc0 + dz*nd*n1
       enddo
-      call MPI_ALLTOALLV(sbuf, cnts,disps, MDP,
-     &                  rbuf, cntr,dispr, MDP,
-     &                  MPI_COMM_WORLD, ierr)
+      call MPI_ALLTOALLV(sbuf, cnts,disps, MDP, &
+                        rbuf, cntr,dispr, MDP, &
+                        MPI_COMM_WORLD, ierr)
 
       nc=0
       do kk = 0, numtasks-1
@@ -146,54 +149,58 @@ c     y-pencils -> z-slabs (inverse of TransZR)
       enddo
       end subroutine TransRZ
 
-c===========================================
+!===========================================
       subroutine PackZ_UnpackR(aa,bb)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n2m,n3m,n2,n3,n1
       use transpose_bufs
       implicit none
-      real, intent(in) :: aa(1:n1,1:n2,kstart:kend)
-      real, intent(out) :: bb(1:n3,1:n1,jstart:jend)
+      real(dp), intent(in) :: aa(1:n1,1:n2,kstart:kend)
+      real(dp), intent(out) :: bb(1:n3,1:n1,jstart:jend)
       call EnsureBufs(n1*n2m*dk,n1*n3m*dj,numtasks)
       call TransZR(aa,bb,n2,jstart,jend,countj,offsetj)
       end subroutine PackZ_UnpackR
 
-c============================================
+!============================================
       subroutine PackR_UnpackZ(aa,bb)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n2m,n3m,n2,n3,n1
       use transpose_bufs
       implicit none
-      real, intent(in) :: aa(1:n3,1:n1,jstart:jend)
-      real, intent(out) :: bb(1:n1,1:n2,kstart:kend)
+      real(dp), intent(in) :: aa(1:n3,1:n1,jstart:jend)
+      real(dp), intent(out) :: bb(1:n1,1:n2,kstart:kend)
       call EnsureBufs(n1*n3m*dj,n1*n2m*dk,numtasks)
       call TransRZ(aa,bb,n2,jstart,jend,countj,offsetj)
       end subroutine PackR_UnpackZ
 
-c============================================
+!============================================
       subroutine PackZ_UnpackRP(aa,bb)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n3m,n2,n3,n1
       use transpose_bufs
       implicit none
-      real, intent(in) :: aa(1:n1,1:n2+1,kstart:kend)
-      real, intent(out) :: bb(1:n3,1:n1,jstartp:jendp)
+      real(dp), intent(in) :: aa(1:n1,1:n2+1,kstart:kend)
+      real(dp), intent(out) :: bb(1:n3,1:n1,jstartp:jendp)
       call EnsureBufs(n1*(n2+1)*dk,n1*n3m*djp,numtasks)
       call TransZR(aa,bb,n2+1,jstartp,jendp,countjp,offsetjp)
       end subroutine PackZ_UnpackRP
 
-c============================================
+!============================================
       subroutine PackR_UnpackZP(aa,bb)
+      use precision_mod, only: dp
       use mpih
       use mpi_param
       use param, only: n3m,n2,n3,n1
       use transpose_bufs
       implicit none
-      real, intent(in) :: aa(1:n3,1:n1,jstartp:jendp)
-      real, intent(out) :: bb(1:n1,1:n2+1,kstart:kend)
+      real(dp), intent(in) :: aa(1:n3,1:n1,jstartp:jendp)
+      real(dp), intent(out) :: bb(1:n1,1:n2+1,kstart:kend)
       call EnsureBufs(n1*n3m*djp,n1*(n2+1)*dk,numtasks)
       call TransRZ(aa,bb,n2+1,jstartp,jendp,countjp,offsetjp)
       end subroutine PackR_UnpackZP

@@ -7,17 +7,17 @@
       integer :: i,j,k,l,n,kstartp
       integer :: km,kp,jm,jp,im,ip
 
-      real, allocatable, dimension(:,:) :: strct
+      real(dp), allocatable, dimension(:,:) :: strct
       integer :: sy, sz,xtr
 
-      real    :: xe, xem, xep
-      real    :: ye, yem, yep
-      real    :: ze, zem, zep
-      real    :: delta1x, delta2x
-      real    :: cylsp, cylr, yp, cylh, cyloff
-      real    :: vy_cyls, tphas,periodmov, movfrac
-      real    :: safety_margin, yc_cyls
-      real    :: tstart
+      real(dp)    :: xe, xem, xep
+      real(dp)    :: ye, yem, yep
+      real(dp)    :: ze, zem, zep
+      real(dp)    :: delta1x, delta2x
+      real(dp)    :: cylsp, cylr, yp, cylh, cyloff
+      real(dp)    :: vy_cyls, tphas,periodmov, movfrac
+      real(dp)    :: safety_margin, yc_cyls
+      real(dp)    :: tstart
 
 
 !    Geometrical Constants for Flute

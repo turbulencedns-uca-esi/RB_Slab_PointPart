@@ -7,8 +7,8 @@
       USE param
       IMPLICIT NONE
 
-      real pos(3)
-      real a1, a2, alp, alp1
+      real(dp) :: pos(3)
+      real(dp) :: a1, a2, alp, alp1
       integer bubind(6)
       integer i1,j1,k1,ist,jst,kst,inp
 
@@ -57,11 +57,11 @@
 
       if(istr3.eq.6)then
       a1=etazm(1+int(str3)); a2=etazm(n3+int(str3))
-      alp=(pos(3))/(0.5*alx3)
-      alp1=(1.0-alp)*(0.5*(a1-a2))
+      alp=(pos(3))/(0.5d0*alx3)
+      alp1=(1.0d0-alp)*(0.5d0*(a1-a2))
       alp1=max(-1.d0,min(1.d0,alp1))
 
-      k1=0.5+((1/pi)*(float(n3)+str3+str3)*acos(alp1))
+      k1=0.5d0+((1/pi)*(real(n3,dp)+str3+str3)*acos(alp1))
       k1=int(k1-str3)
       endif
 
@@ -102,10 +102,10 @@
       USE param
       IMPLICIT NONE
 
-      real    :: pos(3),w(3)
+      real(dp)    :: pos(3),w(3)
       integer :: bubind(6),ii(0:1),jj(0:1),kk(0:1),kwall
       integer :: ist,jst,kst
-      real    :: xs,ys,zlo,zhi
+      real(dp)    :: xs,ys,zlo,zhi
 
       ist=bubind(4) ; jst=bubind(5) ; kst=bubind(6)
 
@@ -156,8 +156,8 @@
       USE pointparticle
       IMPLICIT NONE
 
-      real      :: pos(3),qInt(7),w(3),wgt,qn(7)
-      real      :: wx(0:1),wy(0:1),wz(0:1)
+      real(dp)      :: pos(3),qInt(7),w(3),wgt,qn(7)
+      real(dp)      :: wx(0:1),wy(0:1),wz(0:1)
       integer   :: li,lj,lk,inp,i,j,k,kwall
       integer   :: bubind(6),ii(0:1),jj(0:1),kk(0:1)
 
@@ -368,8 +368,8 @@
       USE local_aux, only: matderxc,matderyc,matderzc
       IMPLICIT NONE
 
-      real      :: pos(3),dmatInt(3),w(3),wgt,mn(3)
-      real      :: wx(0:1),wy(0:1),wz(0:1)
+      real(dp)      :: pos(3),dmatInt(3),w(3),wgt,mn(3)
+      real(dp)      :: wx(0:1),wy(0:1),wz(0:1)
       integer   :: li,lj,lk,inp,i,j,k,kwall
       integer   :: bubind(6),ii(0:1),jj(0:1),kk(0:1)
 

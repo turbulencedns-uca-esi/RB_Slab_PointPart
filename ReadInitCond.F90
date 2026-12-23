@@ -14,15 +14,15 @@
       use local_arrays, only: temp,vy,vz,vx
       use param
       IMPLICIT NONE
-      real ::  aaa
+      real(dp) ::  aaa
       character*70 :: filcnw2
       integer :: ihist
       integer :: n1o,n2o,n3o,n3om
       integer :: istro3,j,i,kstarto,kendo
       integer (kind=MPI_ADDRESS_KIND) :: extent,lb
-      real :: stro3
-      real :: intinfo(1:4)
-      real, allocatable, dimension(:,:,:) :: tempold,vyold,vzold,vxold
+      real(dp) :: stro3
+      real(dp) :: intinfo(1:4)
+      real(dp), allocatable, dimension(:,:,:) :: tempold,vyold,vzold,vxold
       integer, parameter :: ghosts = 50 ! min(ghosts) = 1
       integer           :: kstartog,kendog
       integer, allocatable, dimension(:) :: countko
@@ -82,7 +82,7 @@
       if(myid.eq.numtasks-1) then
       do j=1,n2o
       do i=1,n1o
-      tempold(i,j,n3o) = 0.0
+      tempold(i,j,n3o) = 0.0d0
       enddo
       enddo
       endif
@@ -99,7 +99,7 @@
       if(myid.eq.numtasks-1) then
       do j=1,n2o
       do i=1,n1o
-      vxold(i,j,n3o) = 0.0
+      vxold(i,j,n3o) = 0.0d0
       enddo
       enddo
       endif
@@ -116,7 +116,7 @@
       if(myid.eq.numtasks-1) then
       do j=1,n2o
       do i=1,n1o
-      vyold(i,j,n3o) = 0.0
+      vyold(i,j,n3o) = 0.0d0
       enddo
       enddo
       endif
@@ -133,7 +133,7 @@
       if(myid.eq.numtasks-1) then
       do j=1,n2o
       do i=1,n1o
-      vzold(i,j,n3o) = 0.0
+      vzold(i,j,n3o) = 0.0d0
       enddo
       enddo
       endif
@@ -155,10 +155,10 @@
       if(myid.eq.numtasks-1) then
       do j=1,n2
       do i=1,n1
-      temp(i,j,n3) = 0.0
-      vx(i,j,n3) = 0.0
-      vy(i,j,n3) = 0.0
-      vz(i,j,n3) = 0.0
+      temp(i,j,n3) = 0.0d0
+      vx(i,j,n3) = 0.0d0
+      vy(i,j,n3) = 0.0d0
+      vz(i,j,n3) = 0.0d0
       enddo
       enddo
       endif

@@ -18,11 +18,11 @@
       implicit none
       integer :: jc,kc,km,kp,jp,jm,ic,ip,im
       integer :: n,ie,je,ke
-      real    :: dq32,dq33,dcq3,dq31
-      real    :: app,acc,amm
-      real    :: alpec,udx1q,udx2q
-      real    :: del1,del2, fcder, fcdn
-      real    :: usaldto,dne
+      real(dp)    :: dq32,dq33,dcq3,dq31
+      real(dp)    :: app,acc,amm
+      real(dp)    :: alpec,udx1q,udx2q
+      real(dp)    :: del1,del2, fcder, fcdn
+      real(dp)    :: usaldto,dne
  
       alpec=al/pec
       udx1q=dx1q
@@ -35,10 +35,10 @@
         app=ap3ssk(kc)
         acc=ac3ssk(kc)
         amm=am3ssk(kc)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,ip,im)
-!$OMP& PRIVATE(dq31,dq32,dq33,dcq3)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,ip,im) &
+!$OMP  PRIVATE(dq31,dq32,dq33,dcq3)
         do jc=1,n2m
           jm=jmv(jc)
           jp=jpv(jc)
@@ -48,8 +48,8 @@
 
 !  Conductive terms
 
-           dq31=(temp(ip,jc,kc)-2.0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
-           dq32=(temp(ic,jp,kc)-2.0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
+           dq31=(temp(ip,jc,kc)-2.0d0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
+           dq32=(temp(ic,jp,kc)-2.0d0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
            dq33= temp(ic,jc,kp)*app+temp(ic,jc,kc)*acc+temp(ic,jc,km)*amm
            dcq3=dq32+dq33+dq31
 
@@ -70,18 +70,18 @@
 !     lwtb=0 limit of the Dirichlet stencil assumed del1=0)
       fcdn  = 2.d0/(del2*(2.d0*del1+del2))
         kp = kc + 1
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,ip,im)
-!$OMP& PRIVATE(dq31,dq32,dq33,dcq3)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,ip,im) &
+!$OMP  PRIVATE(dq31,dq32,dq33,dcq3)
         do jc=1,n2m
               jm=jmv(jc)
               jp=jpv(jc)
           do ic=1,n1m
             im=imv(ic)
             ip=ipv(ic)
-            dq31=(temp(ip,jc,kc)-2.0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
-            dq32=(temp(ic,jp,kc)-2.0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
+            dq31=(temp(ip,jc,kc)-2.0d0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
+            dq32=(temp(ic,jp,kc)-2.0d0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
             dq33=lwtb(ic,jc)*fcder*((temp(ic,jc,kp)-temp(ic,jc,kc))*del1 &
                  -(temp(ic,jc,kc)-denbs(ic,jc))*del2) &
                  +(1.d0-lwtb(ic,jc))*fcdn*(temp(ic,jc,kp)-temp(ic,jc,kc))
@@ -107,18 +107,18 @@
 !     lwtb=0 limit of the Dirichlet stencil assumed del1=0)
       fcdn  = 2.d0/(del2*(2.d0*del1+del2))
         km = kc - 1 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,ip,im)
-!$OMP& PRIVATE(dq31,dq32,dq33,dcq3)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,ip,im) &
+!$OMP  PRIVATE(dq31,dq32,dq33,dcq3)
             do jc=1,n2m
               jm=jmv(jc)
               jp=jpv(jc)
           do ic=1,n1m
             im=imv(ic)
             ip=ipv(ic)
-            dq31=(temp(ip,jc,kc)-2.0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
-            dq32=(temp(ic,jp,kc)-2.0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
+            dq31=(temp(ip,jc,kc)-2.0d0*temp(ic,jc,kc)+temp(im,jc,kc))*udx1q
+            dq32=(temp(ic,jp,kc)-2.0d0*temp(ic,jc,kc)+temp(ic,jm,kc))*udx2q
             dq33=uwtb(ic,jc)*fcder*((temp(ic,jc,km)-temp(ic,jc,kc))*del1 &
                  -(temp(ic,jc,kc)-denbn(ic,jc))*del2) &
                  +(1.d0-uwtb(ic,jc))*fcdn*(temp(ic,jc,km)-temp(ic,jc,kc))
@@ -135,7 +135,7 @@
       endif
       enddo
 
-         usaldto = 1./aldto
+         usaldto = 1.d0/aldto
          do n=1,npunfx(4)
            ic=indgeo(4,n,1)
            jc=indgeo(4,n,2)
@@ -148,14 +148,14 @@
 !      External boundaries
 !
            rhs(ic,jc,kc) = -temp(ic,jc,kc) + dne*distb(4,n)  &
-             +(1.-distb(4,n))*dnpr(n)
+             +(1.d0-distb(4,n))*dnpr(n)
            dnbo(n)= temp(ie,je,ke)
          end do
 
 
-      call SolveImpVXYZ_X(al*dt*0.5*dx1q/pec)
+      call SolveImpVXYZ_X(al*dt*0.5d0*dx1q/pec)
 
-      call SolveImpVXYZ_Y(al*dt*0.5*dx2q/pec)
+      call SolveImpVXYZ_Y(al*dt*0.5d0*dx2q/pec)
 
       call SolveImpTemp_Z
 

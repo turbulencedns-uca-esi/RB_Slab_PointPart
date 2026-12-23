@@ -20,7 +20,7 @@
       IMPLICIT NONE
       character*30 :: filename,dsetnam
       logical :: hashist, HdfDsetExists
-      real :: hflag
+      real(dp) :: hflag
 
       filename = trim('outputdir/parthist.h5')
  
@@ -96,7 +96,7 @@
 
        subroutine HdfReadPart1D(nam,var)
        character(len=*), intent(in) :: nam
-       real, dimension(:), intent(inout) :: var
+       real(dp), dimension(:), intent(inout) :: var
        character*30 :: dn
        dn = nam
        call HdfSerialReadReal1D(dn,filename,var,Npointpart)
@@ -120,13 +120,13 @@
       character*50 :: filename,dsetnam
       character*7  :: ipfi
       integer hdf_error, itime
-      real tprfi
+      real(dp) :: tprfi
       logical :: ismidrun
 
       if(ismaster) then 
 
       if(ismidrun) then 
-        tprfi = 100.
+        tprfi = 100.d0
         itime=nint(time*tprfi)
         write(ipfi,82)itime
    82   format(i7.7)
@@ -171,7 +171,7 @@
 
        subroutine HdfWritePart1D(nam,var)
        character(len=*), intent(in) :: nam
-       real, dimension(:), intent(in) :: var
+       real(dp), dimension(:), intent(in) :: var
        character*30 :: dn, fn
        dn = nam
        fn = filename
@@ -213,11 +213,12 @@
 
 !====================================================================
       subroutine HdfSerialWriteReal2D(dsetname,filename,var,sx,sy)
+      use precision_mod, only: dp
       use hdf5
       implicit none
       character*30,intent(in) :: dsetname,filename
       integer, intent(in) :: sx,sy
-      real, dimension(sx,sy), intent(in) :: var
+      real(dp), dimension(sx,sy), intent(in) :: var
       integer(HID_T) :: file_id
       integer(HID_T) :: dset, filespace
       integer :: hdf_error
@@ -254,11 +255,12 @@
 
 !====================================================================
       subroutine HdfSerialReadReal2D(dsetname,filename,var,sx,sy)
+      use precision_mod, only: dp
       use hdf5
       implicit none
       character*30,intent(in) :: dsetname,filename
       integer, intent(in) :: sx,sy
-      real, dimension(sx,sy), intent(out) :: var
+      real(dp), dimension(sx,sy), intent(out) :: var
       integer(HID_T) :: file_id
       integer(HID_T) :: dset
       integer :: hdf_error
@@ -302,11 +304,12 @@
 
 !====================================================================
       subroutine HdfSerialWriteReal1D(dsetname,filename,var,sz)
+      use precision_mod, only: dp
       use hdf5
       implicit none
       character*30,intent(in) :: dsetname,filename
       integer, intent(in) :: sz
-      real, dimension(sz), intent(in) :: var
+      real(dp), dimension(sz), intent(in) :: var
       integer(HID_T) :: file_id
       integer(HID_T) :: dset, filespace
       integer :: hdf_error
@@ -343,11 +346,12 @@
 !====================================================================
 
       subroutine HdfSerialReadReal1D(dsetname,filename,var,sz)
+      use precision_mod, only: dp
       use hdf5
       implicit none
       character*30,intent(in) :: dsetname,filename
       integer, intent(in) :: sz
-      real, dimension(sz), intent(out) :: var
+      real(dp), dimension(sz), intent(out) :: var
       integer(HID_T) :: file_id
       integer(HID_T) :: dset
       integer :: hdf_error

@@ -20,11 +20,11 @@
       implicit none
       integer :: jc,kc,km,kp,jp,jm,ic,im,ip
       integer :: n,ie,je,ke
-      real    :: udx2,amm,app,acc
-      real    :: dcvy,dpx22,usaldto,vye
-      real    :: d22vy,d33vy,d11vy
-      real    :: alre,udx1q,udx2q
-      real    :: mck2, cksum2
+      real(dp)    :: udx2,amm,app,acc
+      real(dp)    :: dcvy,dpx22,usaldto,vye
+      real(dp)    :: d22vy,d33vy,d11vy
+      real(dp)    :: alre,udx1q,udx2q
+      real(dp)    :: mck2, cksum2
       integer :: i,j,k
 
       
@@ -39,10 +39,10 @@
           amm=am3sk(kc)
           acc=ac3sk(kc)
           app=ap3sk(kc)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,ip,im)
-!$OMP& PRIVATE(d11vy,d22vy,d33vy,dcvy,dpx22)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,ip,im) &
+!$OMP  PRIVATE(d11vy,d22vy,d33vy,dcvy,dpx22)
           do jc=1,n2m
            jm=jmv(jc)
            jp=jpv(jc)
@@ -50,8 +50,8 @@
             im=imv(ic)
             ip=ipv(ic)
 !   viscid terms
-            d11vy=(vy(ip,jc,kc)-2.0*vy(ic,jc,kc)+vy(im,jc,kc))*udx1q
-            d22vy=(vy(ic,jp,kc)-2.0*vy(ic,jc,kc)+vy(ic,jm,kc))*udx2q
+            d11vy=(vy(ip,jc,kc)-2.0d0*vy(ic,jc,kc)+vy(im,jc,kc))*udx1q
+            d22vy=(vy(ic,jp,kc)-2.0d0*vy(ic,jc,kc)+vy(ic,jm,kc))*udx2q
             d33vy=vy(ic,jc,kp)*app+vy(ic,jc,kc)*acc+vy(ic,jc,km)*amm
 
             dcvy=d22vy+d33vy+d11vy
@@ -67,7 +67,7 @@
 !$OMP  END PARALLEL DO
       enddo
 
-         usaldto = 1./aldto
+         usaldto = 1.d0/aldto
          do n=1,npunfx(2)
              ic=indgeo(2,n,1)
              jc=indgeo(2,n,2)

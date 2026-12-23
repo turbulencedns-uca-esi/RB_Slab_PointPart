@@ -35,10 +35,10 @@
       implicit none
       integer :: i,j,k,kf,kp
       integer :: imm,jmm
-      real :: dzc,wfac
-      real :: cu,ct,cuf,ctf,cuf2,ctf2
-      real :: nu_th,nu_mu,volt,visc,diff
-      real :: dissip1,dissip2
+      real(dp) :: dzc,wfac
+      real(dp) :: cu,ct,cuf,ctf,cuf2,ctf2
+      real(dp) :: nu_th,nu_mu,volt,visc,diff
+      real(dp) :: dissip1,dissip2
 
       nu_th = 0.0d0
       nu_mu = 0.0d0
@@ -83,8 +83,8 @@
 
         end do
 
-        disste(j,k) = disste(j,k) + visc*dissip1/real(n1m)
-        dissth(j,k) = dissth(j,k) + diff*dissip2/real(n1m)
+        disste(j,k) = disste(j,k) + visc*dissip1/real(n1m,dp)
+        dissth(j,k) = dissth(j,k) + diff*dissip2/real(n1m,dp)
 
        end do
       end do
@@ -107,7 +107,7 @@
       call MpiSumRealScalar(nu_th)
       call MpiSumRealScalar(nu_mu)
 
-      volt = 1.d0/(real(n1m)*real(n2m)*alx3)
+      volt = 1.d0/(real(n1m,dp)*real(n2m,dp)*alx3)
       if(myid.eq.0) then
       nu_mu = pra*nu_mu*volt+1.d0
       nu_th = nu_th*volt 
@@ -123,9 +123,9 @@
 !     dual-cell height wf of that face
       subroutine FaceTerms(i,j,kf,cuf,ctf,wf)
       integer, intent(in) :: i,j,kf
-      real, intent(out)   :: cuf,ctf,wf
+      real(dp), intent(out)   :: cuf,ctf,wf
       integer :: im,jm
-      real :: udz
+      real(dp) :: udz
 
       im=imv(i) ; jm=jmv(j)
 

@@ -15,18 +15,18 @@
       use mpih
       use mpi_param, only: kstart,kend
       implicit none
-      real,intent(out) :: qmax
+      real(dp),intent(out) :: qmax
       integer :: jc,kc,kp,jp,ic,ip
-      real    :: dqcap,dvol,my_qmax
+      real(dp)    :: dqcap,dvol,my_qmax
         
-      qmax =-huge(0.0)
+      qmax =-huge(0.0d0)
 
       do kc=kstart,kend
         kp=kc+1
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic,jp,ip,dqcap)
-!$OMP& REDUCTION(max:my_qmax)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,ic,jp,ip,dqcap) &
+!$OMP  REDUCTION(max:my_qmax)
         do jc=1,n2m
           jp=jpv(jc)
             do ic=1,n1m

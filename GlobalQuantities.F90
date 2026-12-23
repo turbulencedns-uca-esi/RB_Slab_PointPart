@@ -15,22 +15,22 @@
       use mpih
       implicit none
       integer :: jc,kc,kp,ic
-      real :: vol,vzcen,fac2,anusin,vmax1,vmax2,vmax3
+      real(dp) :: vol,vzcen,fac2,anusin,vmax1,vmax2,vmax3
 
       vmax=-100.d0
       vmax1=-100.d0 ; vmax2=-100.d0 ; vmax3=-100.d0
       anusin=0.d0 
       tempm=0.d0 
 
-      vol = 1.d0/(alx3*dx3*real(n1m)*real(n2m))
+      vol = 1.d0/(alx3*dx3*real(n1m,dp)*real(n2m,dp))
         do kc=kstart,kend
         kp = kc + 1
         fac2 = g3rm(kc)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic,vzcen)
-!$OMP& REDUCTION(max: vmax1,vmax2,vmax3)
-!$OMP& REDUCTION(+: anusin,tempm)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,ic,vzcen) &
+!$OMP  REDUCTION(max: vmax1,vmax2,vmax3) &
+!$OMP  REDUCTION(+: anusin,tempm)
           do jc=1,n2m
             do ic=1,n1m
               vmax1 = max(vmax1,abs(vx(ic,jc,kc)))

@@ -5,12 +5,12 @@
       use local_aux
       implicit none
       integer :: kc,kp,jp,jm,jc,ic,im,ip,km,kstartp
-      real    :: h11,h12,h13,udx1,udx2
-      real    :: h21,h22,h23
-      real    :: h31,h32,h33
+      real(dp)    :: h11,h12,h13,udx1,udx2
+      real(dp)    :: h21,h22,h23
+      real(dp)    :: h31,h32,h33
 
-      udx1=dx1*0.25
-      udx2=dx2*0.25
+      udx1=dx1*0.25d0
+      udx2=dx2*0.25d0
 !     z-metrics are taken from udx3m/udx3c (stretched grid), not dx3
 
 !     =================================================================

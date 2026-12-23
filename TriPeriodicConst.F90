@@ -25,10 +25,11 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
       subroutine TriPerConstSetup(n,a,b,c,p,q,s,dninv)
+      use precision_mod, only: dp
       implicit none
       integer, intent(in) :: n
-      real, intent(in)    :: a,b,c
-      real, intent(out)   :: p(n),q(n),s(n),dninv
+      real(dp), intent(in)    :: a,b,c
+      real(dp), intent(out)   :: p(n),q(n),s(n),dninv
       integer :: i
 
       p(1) = 1.d0/c

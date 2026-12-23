@@ -1,6 +1,6 @@
 ! Run parameters (Fortran namelist). Entries can come in any order
 ! inside a group, "!" starts a comment, and anything left out keeps
-! its default (see README.md). &particles holds the point particles.
+! its default (see docs/MANUAL.md). &particles holds the point particles.
 
 &grid
   nxm = 64, nym = 64, nzm = 64   ! cells in x, y (periodic) and z (wall-normal)

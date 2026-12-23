@@ -18,12 +18,12 @@
       implicit none
       integer :: jc,kc,ic,n,jb,je
       integer, parameter :: nb=16
-      real :: fn(nb),xn(nb)
-      real,intent(in) :: betadx
-      real, dimension(n1m) :: p,q,s
-      real :: ackl_b,a,b,c,dninv
+      real(dp) :: fn(nb),xn(nb)
+      real(dp),intent(in) :: betadx
+      real(dp), dimension(n1m) :: p,q,s
+      real(dp) :: ackl_b,a,b,c,dninv
 
-      ackl_b = 1.0/(1.0+2.0*betadx)
+      ackl_b = 1.0d0/(1.0d0+2.0d0*betadx)
       a = -betadx*ackl_b
       b = -betadx*ackl_b
       c = 1.0d0
@@ -32,9 +32,9 @@
 
 !     The recurrence along x is serial for one line, so lines are swept
 !     in blocks of nb (j inner) to give the CPU independent work.
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(kc,jb,je,jc,ic,fn,xn)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(kc,jb,je,jc,ic,fn,xn)
       do kc=kstart,kend
         do jb=1,n2m,nb
           je=min(jb+nb-1,n2m)

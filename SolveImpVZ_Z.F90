@@ -14,23 +14,19 @@
       use local_arrays, only : vz,rhs
       use mpi_param
       implicit none
-      real, dimension(n3) :: amkl,apkl,ackl, fkl
-      real :: amkT(n3-1),apkT(n3-1)
-      real :: appk(n3-2)
-      real :: ackT(n3)
+      real(dp), dimension(n3) :: amkl,apkl,ackl, fkl
+      real(dp) :: amkT(n3-1),apkT(n3-1)
+      real(dp) :: appk(n3-2)
+      real(dp) :: ackT(n3)
       integer :: jc,kc,info,ic
       integer :: ipkv(n3)
-      real :: betadx,ackl_b
-      real, allocatable, dimension(:,:,:), save :: rhst
+      real(dp) :: betadx,ackl_b
+      real(dp), allocatable, dimension(:,:,:), save :: rhst
 
       if(.not.allocated(rhst)) allocate(rhst(1:n3,1:n1,jstart:jend))
 
 
-!$OMP  PARALLEL
-!$OMP  SINGLE
       call PackZ_UnpackR(rhs(:,:,kstart:kend),rhst(:,:,jstart:jend))
-!$OMP  END SINGLE NOWAIT
-!$OMP  SINGLE 
 
       betadx=beta*al
 
@@ -52,8 +48,6 @@
       ackT=ackl(1:n3)
 
       call dgttrf(n3,amkT,ackT,apkT,appk,ipkv,info)
-!$OMP  END SINGLE
-!$OMP  END PARALLEL
 
 !     one LAPACK call per y index solves all n1m lines (the right-hand
 !     sides are the columns rhst(1:n3,ic,jc))
@@ -77,9 +71,9 @@
       call PackR_UnpackZ(rhst(:,:,jstart:jend),rhs(:,:,kstart:kend)) 
 
       do kc=kstart,kend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,ic)
       do jc=1,n2m
       do ic=1,n1m
       vz(ic,jc,kc) = vz(ic,jc,kc) + rhs(ic,jc,kc)

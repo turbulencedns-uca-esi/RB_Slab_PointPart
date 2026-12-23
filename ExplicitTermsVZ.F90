@@ -15,8 +15,8 @@
       implicit none
       integer :: jc,kc
       integer :: km,kp,jp,jmm,jpp,ic,im,ip
-      real    :: h32,h33,h31
-      real    :: tempit,udx1,udx2
+      real(dp)    :: h32,h33,h31
+      real(dp)    :: tempit,udx1,udx2
       integer :: kstartp
 
       if(kstart.eq.1) then
@@ -25,16 +25,16 @@
       kstartp=kstart
       endif
 
-      udx1=dx1*0.25
-      udx2=dx2*0.25
+      udx1=dx1*0.25d0
+      udx2=dx2*0.25d0
 
       do kc=kstartp,kend
       km=kmv(kc)
       kp=kc+1
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jmm,jpp,jp,im,ip)
-!$OMP& PRIVATE(h31,h32,h33,tempit)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jmm,jpp,jp,im,ip) &
+!$OMP  PRIVATE(h31,h32,h33,tempit)
       do jc=1,n2m
       jmm=jmv(jc)
       jpp=jpv(jc)

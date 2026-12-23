@@ -15,7 +15,7 @@
       use mpih
       implicit none
       integer :: j,k,i
-      real :: xxx,yyy,eps
+      real(dp) :: xxx,yyy,eps
       integer :: kc
 
       eps=0.01d0
@@ -35,7 +35,7 @@
           vy(i,j,k)=(2.0d0*yyy-6.0d0*yyy**2+4.0d0*yyy**3)*sin(3*xxx)*eps
           yyy=zc(kc)          
           xxx=rm(j)
-          vz(i,j,k)=-yyy**2*(1.0d0-yyy)**2*cos(3.1*xxx)*eps
+          vz(i,j,k)=-yyy**2*(1.0d0-yyy)**2*cos(3.1d0*xxx)*eps
          enddo
         enddo
       enddo

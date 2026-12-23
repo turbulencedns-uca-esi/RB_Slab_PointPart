@@ -13,20 +13,16 @@
       use local_arrays, only : temp,rhs
       use mpi_param
       implicit none
-      real, dimension(n3) :: amkl,apkl,ackl, fkl
+      real(dp), dimension(n3) :: amkl,apkl,ackl, fkl
       integer :: jc,kc,info,ipkv(n3m),ic
-      real :: betadx,ackl_b,ackl_a,apw,amw
-      real :: delb1,delb2,fcb,fnb,delt1,delt2,fct,fnt
-      real :: amkT(n3m-1),ackT(n3m),apkT(n3m-1),appk(n3-3)
-      real, allocatable, dimension(:,:,:), save :: rhst
+      real(dp) :: betadx,ackl_b,ackl_a,apw,amw
+      real(dp) :: delb1,delb2,fcb,fnb,delt1,delt2,fct,fnt
+      real(dp) :: amkT(n3m-1),ackT(n3m),apkT(n3m-1),appk(n3-3)
+      real(dp), allocatable, dimension(:,:,:), save :: rhst
 
       if(.not.allocated(rhst)) allocate(rhst(1:n3,1:n1,jstart:jend))
 
-!$OMP  PARALLEL
-!$OMP  SINGLE
       call PackZ_UnpackR(rhs(:,:,kstart:kend),rhst(:,:,jstart:jend))
-!$OMP  END SINGLE NOWAIT
-!$OMP  SINGLE
 
       betadx=0.5d0*al*dt/pec
 
@@ -42,7 +38,7 @@
      
 
       do kc=2,n3m-1
-        ackl_b=1.0d0/(1.-ac3ssk(kc)*betadx)
+        ackl_b=1.0d0/(1.d0-ac3ssk(kc)*betadx)
         amkl(kc)=-am3ssk(kc)*betadx*ackl_b
         ackl(kc)=1.0d0
         apkl(kc)=-ap3ssk(kc)*betadx*ackl_b
@@ -58,16 +54,16 @@
        jc=jstart
        apw = lwtb(ic,jc)*fcb*delb1 + (1.d0-lwtb(ic,jc))*fnb
        ackl_a = -lwtb(ic,jc)*fcb*(delb1+delb2) - (1.d0-lwtb(ic,jc))*fnb
-       ackl_b=1.0d0/(1.-ackl_a*betadx)
+       ackl_b=1.0d0/(1.d0-ackl_a*betadx)
        ackl(1)=1.0d0
        apkl(1)=-apw*betadx*ackl_b
        fkl(1)=ackl_b
        do kc=2,n3m-1
-         fkl(kc)=1./(1.-ac3ssk(kc)*betadx)
+         fkl(kc)=1.d0/(1.d0-ac3ssk(kc)*betadx)
        end do
        amw = uwtb(ic,jc)*fct*delt1 + (1.d0-uwtb(ic,jc))*fnt
        ackl_a = -uwtb(ic,jc)*fct*(delt1+delt2) - (1.d0-uwtb(ic,jc))*fnt
-       ackl_b = 1.0d0/(1.-betadx*ackl_a)
+       ackl_b = 1.0d0/(1.d0-betadx*ackl_a)
        amkl(n3m)=-amw*ackl_b*betadx
        ackl(n3m)=1.0d0
        fkl(n3m)=ackl_b
@@ -92,11 +88,11 @@
       else
 
       do jc=jstart,jend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(ic,kc,ackl_b,ackl_a,apw,amw,fkl,info)
-!$OMP& PRIVATE(amkT,ackT,apkT,appk,ipkv)
-!$OMP& FIRSTPRIVATE(amkl,apkl,ackl)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(ic,kc,ackl_b,ackl_a,apw,amw,fkl,info) &
+!$OMP  PRIVATE(amkT,ackT,apkT,appk,ipkv) &
+!$OMP  FIRSTPRIVATE(amkl,apkl,ackl)
          do ic=1,n1m
 
 !         wall rows use the same stencil as the explicit operator in
@@ -104,19 +100,19 @@
 !         parabola for lwtb=0), so explicit and implicit parts agree
           apw = lwtb(ic,jc)*fcb*delb1 + (1.d0-lwtb(ic,jc))*fnb
           ackl_a = -lwtb(ic,jc)*fcb*(delb1+delb2) - (1.d0-lwtb(ic,jc))*fnb
-          ackl_b=1.0d0/(1.-ackl_a*betadx)
+          ackl_b=1.0d0/(1.d0-ackl_a*betadx)
           ackl(1)=1.0d0
           apkl(1)=-apw*betadx*ackl_b
           fkl(1)=rhst(1,ic,jc)*ackl_b
 
           do kc=2,n3m-1
-            ackl_b=1./(1.-ac3ssk(kc)*betadx)
+            ackl_b=1.d0/(1.d0-ac3ssk(kc)*betadx)
             fkl(kc)=rhst(kc,ic,jc)*ackl_b
           end do
 
           amw = uwtb(ic,jc)*fct*delt1 + (1.d0-uwtb(ic,jc))*fnt
           ackl_a = -uwtb(ic,jc)*fct*(delt1+delt2) - (1.d0-uwtb(ic,jc))*fnt
-          ackl_b = 1.0d0/(1.-betadx*ackl_a)
+          ackl_b = 1.0d0/(1.d0-betadx*ackl_a)
           amkl(n3m)=-amw*ackl_b*betadx
           ackl(n3m)=1.0d0
           fkl(n3m)=rhst(n3m,ic,jc)*ackl_b
@@ -141,9 +137,9 @@
       call PackR_UnpackZ(rhst(:,:,jstart:jend),rhs(:,:,kstart:kend))
 
       do kc=kstart,kend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,ic)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,ic)
       do jc=1,n2m
       do ic=1,n1m
       temp(ic,jc,kc) = temp(ic,jc,kc) + rhs(ic,jc,kc)

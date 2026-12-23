@@ -13,15 +13,15 @@
 
       IMPLICIT NONE
 
-      real      :: gp
-      real      :: len_beg(3),len_end(3)
-      real      :: pos(3),qInt(7)
-      real      :: dbub,Volbub,Volcell,volfr
+      real(dp)      :: gp
+      real(dp)      :: len_beg(3),len_end(3)
+      real(dp)      :: pos(3),qInt(7)
+      real(dp)      :: dbub,Volbub,Volcell,volfr
       integer   :: bubind(6)
       integer   :: inp,i,j,k,kendp,nseed
       integer, allocatable :: seedarr(:)
-      real      :: rnd(3)
-      real, allocatable :: tempp0(:)
+      real(dp)      :: rnd(3)
+      real(dp), allocatable :: tempp0(:)
 
       call AllocatePointPArrays
       allocate(tempp0(Npointpart))
@@ -77,10 +77,10 @@
       call random_seed(put=seedarr)
       deallocate(seedarr)
       dbub=dbd(1)*alx3
-      Volbub = float(Npointpart)*4.d0/3.d0*pi*dbub**3/8.d0
+      Volbub = real(Npointpart,dp)*4.d0/3.d0*pi*dbub**3/8.d0
       Volcell = rext*rext2*alx3
       volfr = Volbub/Volcell
-      volfr = 100.0*volfr
+      volfr = 100.0d0*volfr
       write(*,757)volfr
 
 !     ------------------------------------------
@@ -204,10 +204,10 @@
 
        dbub=dbd(1)*alx3
 
-       Volbub = float(Npointpart)*4.d0/3.d0*pi*dbub**3/8.d0
+       Volbub = real(Npointpart,dp)*4.d0/3.d0*pi*dbub**3/8.d0
        Volcell = rext*rext2*alx3
        volfr = Volbub/Volcell
-       volfr = 100.0*volfr
+       volfr = 100.0d0*volfr
        write(*,757)volfr
 757    format(4x,'Volume fraction of bubbles (%): ',e10.3)
 

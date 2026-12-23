@@ -12,10 +12,11 @@
       contains 
 
        subroutine AllocateReal1DArray(var,st1,en1)
+       use precision_mod, only: dp
        use param, only: ismaster
        implicit none
        integer, intent(in) :: st1,en1
-       real,allocatable,dimension(:),intent(inout) :: var
+       real(dp),allocatable,dimension(:),intent(inout) :: var
        integer :: alloc_stat
        alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -36,10 +37,11 @@
 !===========================================================================
 
        subroutine AllocateCplx1DArray(var,st1,en1)
+       use precision_mod, only: dp
        use param, only: ismaster
        implicit none
        integer, intent(in) :: st1,en1
-       complex,allocatable,dimension(:),intent(inout) :: var
+       complex(dp),allocatable,dimension(:),intent(inout) :: var
        integer :: alloc_stat
        alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -84,10 +86,11 @@
 !===========================================================================
 
        subroutine AllocateReal2DArray(var,st1,en1,st2,en2)
+       use precision_mod, only: dp
        use param, only: ismaster
        implicit none
        integer, intent(in) :: st1,en1,st2,en2
-       real,allocatable,dimension(:,:),intent(inout) :: var
+       real(dp),allocatable,dimension(:,:),intent(inout) :: var
        integer :: alloc_stat
        alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -102,7 +105,7 @@
         call MpiAbort
        end if
   
-       var =0.0
+       var =0.0d0
   
        return
        end subroutine AllocateReal2DArray
@@ -110,10 +113,11 @@
 !===========================================================================
 
        subroutine AllocateCplx2DArray(var,st1,en1,st2,en2)
+       use precision_mod, only: dp
        use param, only: ismaster
        implicit none
        integer, intent(in) :: st1,en1,st2,en2
-       complex,allocatable,dimension(:,:),intent(inout) :: var
+       complex(dp),allocatable,dimension(:,:),intent(inout) :: var
        integer :: alloc_stat
        alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -128,7 +132,7 @@
         call MpiAbort
        end if
   
-       var =0.0
+       var =0.0d0
   
        return
        end subroutine AllocateCplx2DArray
@@ -162,10 +166,11 @@
 !===========================================================================
 
         subroutine AllocateReal3DArray(var,st1,en1,st2,en2,st3,en3)
+        use precision_mod, only: dp
         use param, only: ismaster
         implicit none
         integer, intent(in) :: st1,en1,st2,en2,st3,en3
-        real,allocatable,dimension(:,:,:),intent(inout) :: var
+        real(dp),allocatable,dimension(:,:,:),intent(inout) :: var
         integer :: alloc_stat
         alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -180,7 +185,7 @@
         call MpiAbort
         end if
   
-        var =0.0
+        var =0.0d0
   
         return
         end subroutine AllocateReal3DArray
@@ -188,10 +193,11 @@
 !===========================================================================
 
         subroutine AllocateCplx3DArray(var,st1,en1,st2,en2,st3,en3)
+        use precision_mod, only: dp
         use param, only: ismaster
         implicit none
         integer, intent(in) :: st1,en1,st2,en2,st3,en3
-        complex,allocatable,dimension(:,:,:),intent(inout) :: var
+        complex(dp),allocatable,dimension(:,:,:),intent(inout) :: var
         integer :: alloc_stat
         alloc_stat = 0    ! stays 0 if the array was already allocated
   
@@ -206,7 +212,7 @@
         call MpiAbort
         end if
   
-        var =0.0
+        var =0.0d0
   
         return
         end subroutine AllocateCplx3DArray
@@ -214,8 +220,9 @@
 !===========================================================================
 
         subroutine DestroyCplx1DArray(var)
+        use precision_mod, only: dp
         implicit none
-        complex,allocatable,dimension(:),intent(inout) :: var
+        complex(dp),allocatable,dimension(:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 
@@ -224,8 +231,9 @@
 !===========================================================================
 
         subroutine DestroyReal1DArray(var)
+        use precision_mod, only: dp
         implicit none
-        real,allocatable,dimension(:),intent(inout) :: var
+        real(dp),allocatable,dimension(:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 
@@ -257,8 +265,9 @@
 !===========================================================================
 
         subroutine DestroyReal2DArray(var)
+        use precision_mod, only: dp
         implicit none
-        real,allocatable,dimension(:,:),intent(inout) :: var
+        real(dp),allocatable,dimension(:,:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 
@@ -268,8 +277,9 @@
 !===========================================================================
 
         subroutine DestroyCplx2DArray(var)
+        use precision_mod, only: dp
         implicit none
-        complex,allocatable,dimension(:,:),intent(inout) :: var
+        complex(dp),allocatable,dimension(:,:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 
@@ -279,8 +289,9 @@
 !===========================================================================
 
         subroutine DestroyReal3DArray(var)
+        use precision_mod, only: dp
         implicit none
-        real,allocatable,dimension(:,:,:),intent(inout) :: var
+        real(dp),allocatable,dimension(:,:,:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 
@@ -290,8 +301,9 @@
 !===========================================================================
 
         subroutine DestroyCplx3DArray(var)
+        use precision_mod, only: dp
         implicit none
-        complex,allocatable,dimension(:,:,:),intent(inout) :: var
+        complex(dp),allocatable,dimension(:,:,:),intent(inout) :: var
 
         if (allocated(var)) deallocate(var)      
 

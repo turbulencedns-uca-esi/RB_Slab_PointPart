@@ -18,10 +18,10 @@
       use ibm_param
       implicit none
       integer :: jc,kc,km,kp,jp,jm,ic,im,ip
-      real    :: udx1,amm,acc,app
-      real    :: dcvx,dpx11,usaldto
-      real    :: d22vx,d33vx,d11vx
-      real    :: alre,udx1q,udx2q,vxe
+      real(dp)    :: udx1,amm,acc,app
+      real(dp)    :: dcvx,dpx11,usaldto
+      real(dp)    :: d22vx,d33vx,d11vx
+      real(dp)    :: alre,udx1q,udx2q,vxe
       integer :: n,ie,je,ke
 
       alre=al/ren
@@ -41,10 +41,10 @@
           amm=am3sk(kc)
           acc=ac3sk(kc)
           app=ap3sk(kc)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,ip,im)
-!$OMP& PRIVATE(d11vx,d22vx,d33vx,dcvx,dpx11)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,ip,im) &
+!$OMP  PRIVATE(d11vx,d22vx,d33vx,dcvx,dpx11)
           do jc=1,n2m
            jm=jmv(jc)
            jp=jpv(jc)
@@ -55,8 +55,8 @@
 !
 !   Viscid Terms
 !
-            d11vx=(vx(ip,jc,kc)-2.0*vx(ic,jc,kc)+vx(im,jc,kc))*udx1q
-            d22vx=(vx(ic,jp,kc)-2.0*vx(ic,jc,kc)+vx(ic,jm,kc))*udx2q
+            d11vx=(vx(ip,jc,kc)-2.0d0*vx(ic,jc,kc)+vx(im,jc,kc))*udx1q
+            d22vx=(vx(ic,jp,kc)-2.0d0*vx(ic,jc,kc)+vx(ic,jm,kc))*udx2q
             d33vx=vx(ic,jc,kp)*app+vx(ic,jc,kc)*acc+vx(ic,jc,km)*amm
 
             dcvx=d11vx+d22vx+d33vx
@@ -75,7 +75,7 @@
 !$OMP  END PARALLEL DO
       enddo
 
-       usaldto = 1./aldto
+       usaldto = 1.d0/aldto
 !
 !      External boundaries
 !

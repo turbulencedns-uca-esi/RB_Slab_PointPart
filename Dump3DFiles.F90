@@ -32,12 +32,12 @@
       integer :: mydata
       integer :: my_down, my_up,tag
 
-      real :: tprfi,h11,h22,h33
-      real :: h12,h13,h21,h23,h31,h32,grad_ke
-      real :: vxcc,vycc,vzcc,fack,facj
-      real :: udx1_c, udx1_m, udx2_c, udx2_m, udx3_c, udx3_m
-      real, dimension(n2) :: g2rm_t, g2rm_t2
-      real, dimension(n3) :: g3rm_t, g3rm_t2
+      real(dp) :: tprfi,h11,h22,h33
+      real(dp) :: h12,h13,h21,h23,h31,h32,grad_ke
+      real(dp) :: vxcc,vycc,vzcc,fack,facj
+      real(dp) :: udx1_c, udx1_m, udx2_c, udx2_m, udx3_c, udx3_m
+      real(dp), dimension(n2) :: g2rm_t, g2rm_t2
+      real(dp), dimension(n3) :: g3rm_t, g3rm_t2
       integer :: itime
       character*30 filnam1,filnam2,filnam3
       character*30 filnam4,filnam5,filnam6
@@ -47,7 +47,7 @@
  
 !RO   Form name
 
-      tprfi = 100.
+      tprfi = 100.d0
       itime=nint(time*tprfi)
       write(ipfi,82)itime
    82 format(i7.7)

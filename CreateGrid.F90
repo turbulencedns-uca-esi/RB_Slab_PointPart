@@ -13,17 +13,17 @@
       use mpih
       implicit none
       integer  :: j,k,n3mo,nclip,i,km,kp
-      real :: tstr3, z2dp
-      real :: x1,x2,x3,etain,delet
-      real :: a33,a33m,a33p
+      real(dp) :: tstr3, z2dp
+      real(dp) :: x1,x2,x3,etain,delet
+      real(dp) :: a33,a33m,a33p
 
 
-      dx1=rext/real(n1m)
-      dx2=rext2/real(n2m)
-      dx3=alx3/real(n3m)
-      dx1=1.0/dx1
-      dx2=1.0/dx2
-      dx3=1.0/dx3
+      dx1=rext/real(n1m,dp)
+      dx2=rext2/real(n2m,dp)
+      dx3=alx3/real(n3m,dp)
+      dx1=1.0d0/dx1
+      dx2=1.0d0/dx2
+      dx3=1.0d0/dx3
       dx1q=dx1*dx1                                                      
       dx2q=dx2*dx2                                                      
       dx3q=dx3*dx3                                                      
@@ -39,9 +39,9 @@
 
 !EP   Threaded for CPU affinity
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j)
       do j=1,n2m
         jmv(j)=j-1
         jpv(j)=j+1
@@ -50,9 +50,9 @@
       enddo
 !$OMP  END PARALLEL DO
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j)
       do j = 1,n2+1
        jmhv(j) = mod(j,n2m/2+1)
        if(jmhv(j).eq.0) jmhv(j) = n2m/2 + 1
@@ -78,7 +78,7 @@
 !     X- Uniform Coordinate
 
       do  i=1,n1
-         x1=real(i-1)/real(n1m)
+         x1=real(i-1,dp)/real(n1m,dp)
          tc(i)= rext*x1
         end do
       do i=1,n1m
@@ -87,7 +87,7 @@
 
 !     Y- Uniform Coordinate
         do  j=1,n2
-         x2=real(j-1)/real(n2m)
+         x2=real(j-1,dp)/real(n2m,dp)
          rc(j)= rext2*x2
         end do
       do j=1,n2m
@@ -104,7 +104,7 @@
 
       if (istr3.eq.0) then
         do k=1,n3
-          x3=real(k-1)/real(n3m)
+          x3=real(k-1,dp)/real(n3m,dp)
           etaz(k)=alx3*x3
           zc(k)=etaz(k)
         enddo
@@ -120,8 +120,8 @@
         if (istr3.eq.4) then
          zc(1)=0.0d0
          do k=2,n3
-          z2dp=float(2*k-n3-1)/float(n3m)
-          zc(k)=(1+tanh(str3*z2dp)/tstr3)*0.5*alx3
+          z2dp=real(2*k-n3-1,dp)/real(n3m,dp)
+          zc(k)=(1+tanh(str3*z2dp)/tstr3)*0.5d0*alx3
           if(zc(k).lt.0.or.zc(k).gt.alx3)then
            write(*,*)'Forza la griglia: ','zc(',k,')=',zc(k)
            stop
@@ -135,7 +135,7 @@
       nclip = int(str3)
       n3mo = n3+nclip+nclip
       do k=1,n3mo
-        etazm(k)=+cos(pi*(float(k)-0.5)/float(n3mo))
+        etazm(k)=+cos(pi*(real(k,dp)-0.5d0)/real(n3mo,dp))
       end do
       do k=1,n3
         etaz(k)=etazm(k+nclip)
@@ -143,11 +143,11 @@
       delet = etaz(1)-etaz(n3)
       etain = etaz(1)
       do k=1,n3
-        etaz(k)=etaz(k)/(0.5*delet)
+        etaz(k)=etaz(k)/(0.5d0*delet)
       end do
-      zc(1) = 0.
+      zc(1) = 0.d0
       do k=2,n3m
-        zc(k) = alx3*(1.-etaz(k))*0.5
+        zc(k) = alx3*(1.d0-etaz(k))*0.5d0
       end do
       zc(n3) = alx3
       endif

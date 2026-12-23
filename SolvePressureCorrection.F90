@@ -16,23 +16,23 @@
       use mpi_param
       implicit none
       integer :: j,k,info,i
-      real :: acphT_b
-      real :: xr(n2m,n1m)
-      complex :: xa(n2mh,n1m)
-      real :: appph(n3m-2)
-      real :: amphT(n3m-1), apphT(n3m-1)
-      real, dimension(n3m) :: acphT,drhs,apph,amph
+      real(dp) :: acphT_b
+      real(dp) :: xr(n2m,n1m)
+      complex(dp) :: xa(n2mh,n1m)
+      real(dp) :: appph(n3m-2)
+      real(dp) :: amphT(n3m-1), apphT(n3m-1)
+      real(dp), dimension(n3m) :: acphT,drhs,apph,amph
       integer :: phpiv(n3m)
       integer :: jmh
-      real,allocatable,dimension(:,:,:), save :: dpht
+      real(dp),allocatable,dimension(:,:,:), save :: dpht
 
       if(.not.allocated(dpht)) allocate(dpht(1:n3,1:n1,jstartp:jendp))
 
 
       do k=kstart,kend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i)
         do j=1,n2m
           do i=1,n1m
            xr(j,i)=dph(i,j,k)
@@ -42,12 +42,12 @@
         
         call dfftw_execute_dft_r2c(fwd_plan,xr,xa)
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i)
         do j=1,n2mh
          do i=1,n1m
-         dph(i,j,k)=real(xa(j,i)/(n1m*n2m))
+         dph(i,j,k)=real(xa(j,i)/(n1m*n2m),dp)
          dph(i,j+n2mh,k)=aimag(xa(j,i)/(n1m*n2m))
         enddo
         enddo
@@ -65,13 +65,13 @@
  
       do j=jstartp,jendp
         jmh=jmhv(j)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(i,k,amph,apph,drhs,info,amphT,apphT,acphT)
-!$OMP& PRIVATE(acphT_b,appph,phpiv)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(i,k,amph,apph,drhs,info,amphT,apphT,acphT) &
+!$OMP  PRIVATE(acphT_b,appph,phpiv)
         do i=1,n1m
          do k = 1,n3m
-          acphT_b=1.0/(acphk(k)-ak2(jmh)-ak1(i))
+          acphT_b=1.0d0/(acphk(k)-ak2(jmh)-ak1(i))
           drhs(k)=dpht(k,i,j)*acphT_b
           apph(k)=apphk(k)*acphT_b
           amph(k)=amphk(k)*acphT_b
@@ -110,21 +110,21 @@
 !   from wave number space to physical space
 !
       do k=kstart,kend
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i)
        do j=1,n2mh
         do i=1,n1m
-          xa(j,i)=cmplx(dph(i,j,k),dph(i,j+n2mh,k))
+          xa(j,i)=cmplx(dph(i,j,k),dph(i,j+n2mh,k),dp)
         enddo
        end do
 !$OMP  END PARALLEL DO
 
       call dfftw_execute_dft_c2r(bck_plan,xa,xr)
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i)
        do j=1,n2m
          do i=1,n1m
            dph(i,j,k)=xr(j,i)

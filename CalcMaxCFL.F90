@@ -14,20 +14,20 @@
       use mpih
       use mpi_param, only: kstart,kend
       implicit none
-      real,intent(inout)    :: cflm
-      real    :: my_cflm
+      real(dp),intent(inout)    :: cflm
+      real(dp)    :: my_cflm
       integer :: j,k,jp,kp,i,ip
-      real :: qcf,udx3
+      real(dp) :: qcf,udx3
       
       my_cflm=0.00000001d0
                                                                         
       do k=kstart,kend
         udx3=udx3m(k)
         kp=k+1
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i,jp,ip,qcf)
-!$OMP& REDUCTION(max: my_cflm)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i,jp,ip,qcf) &
+!$OMP  REDUCTION(max: my_cflm)
         do j=1,n2m
           jp=j+1
           do i=1,n1m

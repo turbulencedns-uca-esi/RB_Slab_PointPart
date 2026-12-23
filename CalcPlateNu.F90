@@ -14,9 +14,9 @@
       use mpih
       implicit none
       integer :: j,i
-      real :: grtlow,grtupp,fcder,fcdern
-      real ::  my_anussupp,surf,fac2
-      real :: del1,del,deln,del1n,udel1q,udelq,udel1qn,udelqn
+      real(dp) :: grtlow,grtupp,fcder,fcdern
+      real(dp) ::  my_anussupp,surf,fac2
+      real(dp) :: del1,del,deln,del1n,udel1q,udelq,udel1qn,udelqn
   
 !
 !     COMPUTATION OF THE NUSSELT NUMBER AT THE 
@@ -44,10 +44,10 @@
       surf = rext*rext2
       fac2 = 1/(dx1*dx2)
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(j,i,grtlow,grtupp)
-!$OMP& REDUCTION(+:anusslow,anussupp,my_anussupp)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(j,i,grtlow,grtupp) &
+!$OMP  REDUCTION(+:anusslow,anussupp,my_anussupp)
       do j=1,n2m
          do i=1,n1m
          if(myid.eq.0) then
@@ -66,7 +66,7 @@
 !$OMP  END PARALLEL DO
 
       if(myid.eq.0) then
-      anusslow = -1.0*anusslow / surf
+      anusslow = -1.0d0*anusslow / surf
       endif
 
       if(myid.eq.numtasks-1) then

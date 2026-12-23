@@ -19,23 +19,23 @@
       use mpi_param, only: kstart,kend
       implicit none
       integer :: jc,kc,ic,n
-      real,intent(in) :: betadx
-      real, dimension(n2m) :: p,q,s
-      real, dimension(n1m) :: fn,xn
-      real :: ackl_b,a,b,c,dninv
+      real(dp),intent(in) :: betadx
+      real(dp), dimension(n2m) :: p,q,s
+      real(dp), dimension(n1m) :: fn,xn
+      real(dp) :: ackl_b,a,b,c,dninv
 
 !     betadx=beta*al
 
-      ackl_b = 1.0/(1.0+2.0*betadx)
+      ackl_b = 1.0d0/(1.0d0+2.0d0*betadx)
       a = -betadx*ackl_b
       b = -betadx*ackl_b
       c = 1.0d0
       n = n2m
       call TriPerConstSetup(n,a,b,c,p,q,s,dninv)
 
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(kc,jc,ic,fn,xn)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(kc,jc,ic,fn,xn)
       do kc=kstart,kend
           do jc=1,n
              do ic=1,n1m

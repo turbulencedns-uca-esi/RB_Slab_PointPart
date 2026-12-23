@@ -9,10 +9,10 @@
 
       IMPLICIT NONE
 
-      real      :: pos(3),qInt(7)
-      real      :: vx_new,vy_new,vz_new
-      real      :: vx_old,vy_old,vz_old
-      real      :: q_new, q_old
+      real(dp)      :: pos(3),qInt(7)
+      real(dp)      :: vx_new,vy_new,vz_new
+      real(dp)      :: vx_old,vy_old,vz_old
+      real(dp)      :: q_new, q_old
       integer   :: inp,merr
 
       

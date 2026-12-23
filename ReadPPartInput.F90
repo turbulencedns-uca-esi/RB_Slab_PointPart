@@ -30,9 +30,9 @@
 
 !     namelist entries (names as the user sees them)
       integer :: npart, ireset_part, twoway
-      real :: tout_part, inv_froude, stokes_number, density_ratio
-      real :: thermal_stokes, diameter, cp_ratio
-      real :: seed_lo(3), seed_hi(3)
+      real(dp) :: tout_part, inv_froude, stokes_number, density_ratio
+      real(dp) :: thermal_stokes, diameter, cp_ratio
+      real(dp) :: seed_lo(3), seed_hi(3)
 
       namelist /particles/ npart, ireset_part, tout_part, inv_froude, &
                  stokes_number, density_ratio, thermal_stokes, &
@@ -42,15 +42,15 @@
       npart = 0
       ireset_part = 1
       tout_part = 1.0d30
-      inv_froude = 0.0
-      stokes_number = -1.0
-      density_ratio = 1.0
-      thermal_stokes = -1.0
+      inv_froude = 0.0d0
+      stokes_number = -1.0d0
+      density_ratio = 1.0d0
+      thermal_stokes = -1.0d0
       twoway = 0
-      diameter = -1.0
-      cp_ratio = 1.0
-      seed_lo = 0.0
-      seed_hi = 1.0
+      diameter = -1.0d0
+      cp_ratio = 1.0d0
+      seed_lo = 0.0d0
+      seed_hi = 1.0d0
 
       found = .false.
       inquire(file='input.nml', exist=ex)

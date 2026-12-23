@@ -14,16 +14,16 @@
       use mpi_param, only: kstart,kend
       implicit none
       integer :: jc,jm,kc,km,ic,im
-      real    :: usukm,udx2,udx1,locdph
+      real(dp)    :: usukm,udx2,udx1,locdph
 
       udx1 = al*dt*dx1
       udx2 = al*dt*dx2
       do kc=kstart,kend
         km=kmv(kc)
         usukm = al*dt*udx3c(kc)
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,ic,im,locdph)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,ic,im,locdph)
         do jc=1,n2m
           jm=jmv(jc)
           do ic=1,n1m

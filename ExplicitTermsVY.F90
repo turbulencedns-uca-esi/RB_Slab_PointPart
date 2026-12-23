@@ -15,19 +15,19 @@
       implicit none
       integer :: kc,kp,jp,jm,jc,ic,im,ip
       integer :: kmm,kpp
-      real    :: h22,h23,udx1,udx2,h21
+      real(dp)    :: h22,h23,udx1,udx2,h21
 
-      udx1=dx1*0.25
-      udx2=dx2*0.25
+      udx1=dx1*0.25d0
+      udx2=dx2*0.25d0
 
       do kc=kstart,kend
       kmm=kmv(kc)
       kpp=kpv(kc)
       kp=kc+1
-!$OMP  PARALLEL DO
-!$OMP& DEFAULT(SHARED)
-!$OMP& PRIVATE(jc,jm,jp,ic,im,ip)
-!$OMP& PRIVATE(h21,h22,h23)
+!$OMP  PARALLEL DO &
+!$OMP  DEFAULT(SHARED) &
+!$OMP  PRIVATE(jc,jm,jp,ic,im,ip) &
+!$OMP  PRIVATE(h21,h22,h23)
       do jc=1,n2m
       jm=jmv(jc)
       jp=jpv(jc)
